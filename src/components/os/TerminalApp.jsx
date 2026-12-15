@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile, projects, labs } from '../../portfolioData'
-const help = [
+export const help = [
   ['about', 'Bio & background'],
   ['project / projects', 'Open Finder'],
-  ['ls', 'List project slugs'],
+  ['ls', 'Browse project files'],
+  ['certificates', 'NPTEL certificates'],
+  ['vscode', 'Browse project code'],
+  ['pdf', 'Open PDF Reader'],
   ['lab', 'AI concept gallery'],
   ['open <slug>', 'Project details'],
   ['resume', 'View résumé'],
@@ -143,8 +146,8 @@ export default function TerminalApp(s) {
   const scroll = useRef()
   const shortcuts =
     s.mobile && !s.full
-      ? ['help', 'projects', 'about', 'resume']
-      : ['help', 'projects', 'neofetch', 'visualize', s.floating ? 'gravity on' : 'gravity off']
+      ? ['help', 'projects', 'certs', 'resume']
+      : ['projects', 'certificates', 'resume', 'about', 'contact']
   useEffect(() => {
     const el = scroll.current
     const bottom = () => (el.scrollTop = el.scrollHeight)

@@ -9,6 +9,7 @@ const mime = {
   pdf: 'application/pdf',
   webm: 'video/webm',
   jpg: 'image/jpeg',
+  webp: 'image/webp',
 }
 function data(name) {
   return 'data:' + mime[name.split('.').at(-1)] + ';base64,' + read(name).toString('base64')
@@ -30,8 +31,17 @@ html = html
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script type="module"[^>]*><\/script>/, () => '<script type="module">' + js + '</script>')
 const films = Object.fromEntries(readdirSync('dist/films').map((file) => [file, data('films/' + file)]))
-html = html.replace(
-  '</body>',
-  () => '<script id="film-data" type="application/json">' + JSON.stringify(films) + '</script></body>',
+const library = Object.fromEntries(
+  readdirSync('dist/library').map((file) => [file, data('library/' + file)]),
 )
+const embedded = { library, film: films, source: JSON.parse(read('sources.json')) }
+const blocks = Object.entries(embedded).map(
+  ([id, value]) =>
+    '<script id="' +
+    id +
+    '-data" type="application/json">' +
+    JSON.stringify(value).replaceAll('<', '\\u003c') +
+    '</script>',
+)
+html = html.replace(/<\/body>\s*<\/html>\s*$/, () => blocks.join('') + '</body></html>')
 writeFileSync('Satyam-Kumar-Portfolio.html', html)

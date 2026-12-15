@@ -13,6 +13,7 @@ import {
 import FinderApp from './FinderApp'
 import ProjectReader from './ProjectReader'
 import TerminalApp from './TerminalApp'
+import { CodeMark, PdfMark, Viewer } from './Viewers'
 import { profile, themes } from '../../portfolioData'
 function Clock() {
   const [time, tick] = useState(new Date())
@@ -59,7 +60,9 @@ export default function Desktop(s) {
         if (!s.focus) s.zoom()
       }}
     >
-      {s.reading ? (
+      {s.viewer ? (
+        <Viewer {...s} />
+      ) : s.reading ? (
         <ProjectReader key={s.project.slug} {...s} />
       ) : (
         <>
@@ -77,20 +80,22 @@ export default function Desktop(s) {
             <Clock />
           </div>
           {app !== 'Desktop' && (
-            <div className={'window flex flex-col ' + (large ? 'expanded' : '')}>
+            <div
+              className={
+                'window flex flex-col ' +
+                (app === 'Finder' ? 'explorer-window ' : '') +
+                (large ? 'expanded' : '')
+              }
+            >
               <div className="titlebar flex items-center justify-center">
                 <div className="lights flex">
                   <button title="Close" onClick={() => open('Desktop')} />
                   <button title="Minimize" onClick={() => open('Desktop')} />
                   <button title="Zoom window" onClick={() => resize(!large)} />
                 </div>
-                {app === 'Terminal'
-                  ? 'satyam — zsh'
-                  : app === 'Resume'
-                    ? 'Satyam Kumar — Résumé'
-                    : 'Finder — ' + (s.project?.name || (s.lab ? 'AI Lab' : 'Projects'))}
+                {app === 'Terminal' ? 'satyam — zsh' : 'Finder — ' + s.folder}
               </div>
-              {app === 'Terminal' ? <TerminalApp {...s} /> : <FinderApp {...s} />}
+              {app === 'Terminal' ? <TerminalApp {...s} /> : <FinderApp key={s.folder} {...s} />}
             </div>
           )}
           <div className="dock flex items-center">
@@ -105,10 +110,26 @@ export default function Desktop(s) {
             >
               <Terminal />
             </button>
+            <button
+              title="VS Code"
+              aria-label="VS Code"
+              className="code-dock"
+              onClick={() => s.view('code', 'linuxmaster')}
+            >
+              <CodeMark />
+            </button>
+            <button
+              title="PDF Reader"
+              aria-label="PDF Reader"
+              className="pdf-dock"
+              onClick={() => s.view('pdf', 'resume')}
+            >
+              <PdfMark />
+            </button>
             <button title="About" className="about" onClick={() => run('about')}>
               <UserRound />
             </button>
-            <button title="Résumé" className="doc" onClick={() => open('Resume')}>
+            <button title="Résumé" className="doc" onClick={() => s.view('pdf', 'resume')}>
               <FileText />
             </button>
             <i />

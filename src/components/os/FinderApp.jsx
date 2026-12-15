@@ -1,75 +1,348 @@
+import { useState } from 'react'
+import {
+  BriefcaseBusiness,
+  FlaskConical,
+  FileText,
+  Award,
+  UserRound,
+  Mail,
+  Command as Keys,
+  Grid2X2,
+  List,
+  Search,
+  ChevronRight,
+  ChevronDown,
+  ArrowUpRight,
+  X,
+  HardDrive,
+  Folder,
+  SquareTerminal,
+  Github,
+  Linkedin,
+  ArrowDownAZ,
+  ArrowUpZA,
+  PanelLeft,
+  AppWindow,
+  BookOpen,
+  FolderOpen,
+  GraduationCap,
+} from 'lucide-react'
 import { projects, labs, profile } from '../../portfolioData'
-import { Download } from 'lucide-react'
-import { Command } from './TerminalApp'
+import { Command, help } from './TerminalApp'
+import { documents, PdfMark, CodeMark } from './Viewers'
+import './workspace.css'
+
+const launchers = [
+  ['Projects', BriefcaseBusiness, 'folder'],
+  ['AI Lab', FlaskConical, 'folder'],
+  ['Documents', FileText, 'folder'],
+  ['Certificates', Award, 'folder'],
+  ['Terminal', SquareTerminal, 'shell'],
+  ['VS Code', CodeMark, 'vs'],
+  ['PDF Reader', PdfMark, 'pdf'],
+  ['Commands', Keys, 'keys'],
+  ['About', UserRound, 'profile'],
+  ['Contact', Mail, 'mailbox'],
+  ['GitHub', Github, 'git-icon'],
+  ['LinkedIn', Linkedin, 'network'],
+  ['Résumé', FileText, 'paper-icon', 'resume'],
+  ['BDM Report', BookOpen, 'paper-icon', 'bdm'],
+  ['Cloud Computing', GraduationCap, 'paper-icon', 'cloud'],
+  ['Ethical Hacking', Award, 'paper-icon', 'ethical'],
+]
+const codes = {
+  'retail-ai': 'Retail AI example',
+  linuxmaster: 'LinuxMaster source',
+  trekking: 'Trekking source',
+}
+const collectionFor = (folder) =>
+  ({
+    Projects: projects,
+    'AI Lab': labs,
+    Documents: documents,
+    Certificates: documents.filter((d) => d.certificate),
+  })[folder]
+function Artwork({ Icon, kind }) {
+  return (
+    <span className={'finder-icon ' + kind}>
+      <Icon />
+    </span>
+  )
+}
+function Info({ folder, run }) {
+  if (folder === 'About')
+    return (
+      <div className="info-file">
+        <h2>{profile.name}</h2>
+        <p>{profile.bio}</p>
+        <h3>Skills</h3>
+        <p>{profile.skills}</p>
+        <h3>Community</h3>
+        <p>{profile.experience}</p>
+        <button onClick={() => run('resume')}>
+          View documents <ChevronRight />
+        </button>
+      </div>
+    )
+  if (folder === 'Contact')
+    return (
+      <div className="info-file">
+        <h2>Contact Satyam</h2>
+        {[
+          [profile.email, 'mailto:' + profile.email],
+          ['GitHub · 23f2004548', profile.github],
+          ['LinkedIn · data-satyam', profile.linkedin],
+        ].map(([label, url]) => (
+          <a key={label} href={url} target="_blank" rel="noreferrer">
+            {label}
+            <ArrowUpRight />
+          </a>
+        ))}
+      </div>
+    )
+  return (
+    <div className="command-list">
+      {help.map(([key, description]) => {
+        const command = key.split(' ')[0]
+        return (
+          <button
+            key={key}
+            onClick={() =>
+              run(
+                {
+                  theme: 'theme amber',
+                  gravity: 'gravity off',
+                  ask: 'ask what are your skills?',
+                  open: 'open linuxmaster',
+                }[command] || command,
+              )
+            }
+          >
+            <strong>{key}</strong>
+            <span>{description}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function ProjectFiles({ item, open, view, grid, active, select }) {
+  const [expanded, expand] = useState(true)
+  const article = () => open('Finder', item)
+  const isCode = !!codes[item.slug]
+  const files = [
+    ['Case study', FileText, 'Article', 'Read & watch', article],
+    ...(item.lab
+      ? []
+      : isCode
+        ? [[codes[item.slug], CodeMark, 'Code', 'VS Code', () => view('code', item.slug)]]
+        : [['BDM report.pdf', PdfMark, '20 pages', 'PDF Reader', () => view('pdf', 'bdm')]]),
+  ]
+  return (
+    <div className="file-group" onMouseEnter={select}>
+      <div className={'folder-row ' + (active ? 'picked' : '')}>
+        {!grid && (
+          <button
+            className="disclose"
+            aria-expanded={expanded}
+            aria-label={'Toggle ' + item.name}
+            onClick={() => expand(!expanded)}
+          >
+            {expanded ? <ChevronDown /> : <ChevronRight />}
+          </button>
+        )}
+        <button className="entry-file" title={item.summary} onClick={article}>
+          <span>
+            <Artwork kind="folder" Icon={item.lab ? FlaskConical : BriefcaseBusiness} />
+            <b>{item.name}</b>
+          </span>
+          <small>{item.lab ? 'Concept' : 'Project'}</small>
+          <small>{item.tags[0]}</small>
+        </button>
+      </div>
+      {expanded &&
+        !grid &&
+        files.map(([name, Icon, type, app, action]) => (
+          <button
+            key={name}
+            className="entry-file nested"
+            aria-label={name + ' · ' + item.name}
+            onClick={action}
+          >
+            <span>
+              <Icon />
+              {name}
+            </span>
+            <small>{type}</small>
+            <small>{app}</small>
+          </button>
+        ))}
+    </div>
+  )
+}
 export default function FinderApp(s) {
-  const p = s.project,
-    resume = s.app === 'Resume'
+  const { folder, explore, open, view } = s
+  const [grid, setGrid] = useState(false),
+    [filter, search] = useState(''),
+    [direction, sort] = useState(0),
+    [active, select] = useState(0),
+    [expanded, expand] = useState(false)
+  const collection = collectionFor(folder)
+  const results = collection?.filter((d) =>
+    (d.name + ' ' + d.summary + ' ' + (d.tags || []))
+      .toLowerCase()
+      .includes(filter.toLowerCase().trim()),
+  )
+  if (direction && results) results.sort((a, b) => direction * a.name.localeCompare(b.name))
+  function launch(label, doc) {
+    expand(false)
+    if (doc) return view('pdf', doc)
+    if (label === 'VS Code') return view('code', 'linuxmaster')
+    if (label === 'PDF Reader') return view('pdf', 'resume')
+    if (label === 'Terminal') return s.mobile ? s.typeCommand() : open('Terminal')
+    search('')
+    explore(label)
+  }
   return (
     <>
-      <div key={p?.slug || s.app} className="finder flex-1 overflow-auto">
-        {resume ? (
-          <div className="resume">
-            <a
-              className="action float-right"
-              href="./Satyam-Kumar-Resume.pdf"
-              download="Satyam-Kumar-Resume.pdf"
-            >
-              <Download /> PDF
-            </a>
-            <h2>{profile.name}</h2>
-            <a href={'mailto:' + profile.email}>{profile.email}</a>
-            <h3>Education</h3>IIT Madras · BS in Data Science and Applications · 2023–2027
-            <h3>Skills</h3>
-            {profile.skills}
-            <h3>Experience</h3>
-            {profile.experience}
-            <h3>Selected projects</h3>
-            {projects.map((p) => (
-              <button key={p.slug} className="block" onClick={() => s.open('Finder', p)}>
-                {p.name} ↗
-              </button>
-            ))}
+      <div className={'explorer ' + (expanded ? 'all-icons' : '')}>
+        <aside aria-label="Finder folders">
+          <div className="pane-toolbar">
+            <HardDrive />
+            Macintosh HD
+            <ChevronRight />
+            <span>Portfolio</span>
+            <Grid2X2 />
           </div>
-        ) : (
-          <>
-            <div className="switch flex gap-6">
-              {['Projects', 'AI Lab · Concepts'].map((v, i) => (
-                <button key={v} className={!!i === s.lab ? 'chosen' : ''} onClick={() => s.setLab(!!i)}>
-                  {v}
-                </button>
-              ))}
-            </div>
-            <div className="gallery grid grid-cols-2 gap-4">
-              {(s.lab ? labs : projects).map((item, i) => (
+          <div className="pane-path">
+            <UserRound />
+            Satyam Kumar
+            <ChevronRight />
+            <Folder />
+            Portfolio
+          </div>
+          <div className="launch-grid">
+            {launchers.map(([label, Icon, kind, doc]) => {
+              const content = (
+                <>
+                  <Artwork kind={kind} Icon={Icon} />
+                  <span>{label}</span>
+                </>
+              )
+              if (label === 'GitHub' || label === 'LinkedIn')
+                return (
+                  <a key={label} href={profile[label.toLowerCase()]} target="_blank" rel="noreferrer">
+                    {content}
+                  </a>
+                )
+              return (
                 <button
-                  key={item.slug}
-                  style={{ '--tint': item.color }}
-                  onClick={() => s.open('Finder', item)}
+                  key={label}
+                  aria-current={folder === label ? 'page' : undefined}
+                  onClick={() => launch(label, doc)}
                 >
-                  <svg viewBox="0 0 110 104" fill="none" stroke="currentColor" strokeWidth="1.6">
-                    {Array.from({ length: 10 }, (_, j) => (
-                      <ellipse
-                        key={j}
-                        cx="55"
-                        cy="52"
-                        rx={42 - j * 1.2}
-                        ry={12 + i * 4}
-                        transform={'rotate(' + (j * (11 + 3 * i) + i * 30) + ' 55 52)'}
-                      />
-                    ))}
-                  </svg>
-                  <div>
-                    <h3>{item.name}</h3>
-                    <p>{item.summary}</p>
-                    <small>Read &amp; watch ↗</small>
-                  </div>
+                  {content}
                 </button>
-              ))}
+              )
+            })}
+          </div>
+          <div className="pane-status">
+            {launchers.length} items<span>Portfolio</span>
+          </div>
+        </aside>
+        <section className="file-pane">
+          <div className="pane-toolbar">
+            <button
+              className="show-launchers"
+              title="All apps and folders"
+              aria-expanded={expanded}
+              onClick={() => expand(!expanded)}
+            >
+              <PanelLeft />
+            </button>
+            <FolderOpen />
+            <strong>{folder}</strong>
+            {collection && (
+              <>
+                <label>
+                  <Search />
+                  <input
+                    aria-label="Search folder"
+                    placeholder="Search"
+                    value={filter}
+                    onChange={(e) => search(e.target.value)}
+                  />
+                  {filter && (
+                    <button aria-label="Clear search" onClick={() => search('')}>
+                      <X />
+                    </button>
+                  )}
+                </label>
+                <button
+                  title={direction === 1 ? 'Sort descending' : 'Sort ascending'}
+                  onClick={() => sort(direction === 1 ? -1 : 1)}
+                >
+                  {direction === 1 ? <ArrowUpZA /> : <ArrowDownAZ />}
+                </button>
+                <button title={grid ? 'List view' : 'Icon view'} onClick={() => setGrid(!grid)}>
+                  {grid ? <List /> : <Grid2X2 />}
+                </button>
+              </>
+            )}
+          </div>
+          {collection && !grid && (
+            <div className="pane-path file-cols">
+              <span>Name</span>
+              <span>Kind</span>
+              <span>{folder === 'Projects' || folder === 'AI Lab' ? 'Details' : 'Open with'}</span>
             </div>
-          </>
-        )}
+          )}
+          <div className="file-scroll">
+            {collection ? (
+              <div className={'file-list ' + (grid ? 'icon-view' : '')}>
+                {results.map((item, i) =>
+                  item.pages ? (
+                    <button
+                      className="entry-file document-row"
+                      key={item.id}
+                      title={item.summary}
+                      onClick={() => view('pdf', item.id)}
+                    >
+                      <span>
+                        <PdfMark />
+                        <b>{item.name}</b>
+                      </span>
+                      <small>
+                        {item.pages} {item.pages === 1 ? 'page' : 'pages'}
+                      </small>
+                      <small>Open in PDF Reader</small>
+                    </button>
+                  ) : (
+                    <ProjectFiles
+                      key={item.slug}
+                      item={item}
+                      open={open}
+                      view={view}
+                      grid={grid}
+                      active={active === i}
+                      select={() => select(i)}
+                    />
+                  ),
+                )}
+                {!results.length && <p className="empty-files">No matching files in {folder}.</p>}
+              </div>
+            ) : (
+              <Info folder={folder} run={s.run} />
+            )}
+          </div>
+          <div className="pane-status">
+            {collection ? results.length + ' ' + (results.length === 1 ? 'item' : 'items') : folder}
+            <span>{results?.[active]?.summary || 'Satyam Kumar'}</span>
+          </div>
+        </section>
       </div>
-      {!s.reading && <Command {...s} />}
+      <Command {...s} />
     </>
   )
 }

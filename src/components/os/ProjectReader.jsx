@@ -17,6 +17,7 @@ import { projects, labs } from '../../portfolioData'
 import { stories } from '../../stories'
 import { Command } from './TerminalApp'
 import './reader.css'
+import { CodeMark, PdfMark } from './Viewers'
 
 const films = JSON.parse(document.getElementById('film-data')?.textContent || '{}')
 const asset = (name) => films[name] || './films/' + name
@@ -261,6 +262,16 @@ export default function ProjectReader(s) {
               <div className="story-meta">
                 <Clock3 size={15} />
                 {minutes} min read
+                {!p.lab &&
+                  (p.slug === 'restaurant-analytics' ? (
+                    <button className="launch-app" onClick={() => s.view('pdf', 'bdm')}>
+                      <PdfMark /> Open in PDF Reader
+                    </button>
+                  ) : (
+                    <button className="launch-app" onClick={() => s.view('code', p.slug)}>
+                      <CodeMark /> Open in VS Code
+                    </button>
+                  ))}
                 {p.url && (
                   <button
                     className="project-link"

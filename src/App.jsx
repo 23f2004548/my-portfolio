@@ -37,6 +37,10 @@ const choices = [
   'projects',
   'about',
   'resume',
+  'certificates',
+  'documents',
+  'vscode',
+  'pdf',
   'contact',
   'ls',
   'neofetch',
@@ -61,7 +65,9 @@ export default function App() {
     [floating, float] = useState(false)
   const [project, select] = useState(null),
     [holo, projectHolo] = useState(null),
-    [lab, setLab] = useState(false)
+    [folder, setFolder] = useState('Projects'),
+    [viewer, setViewer] = useState(null)
+  const lab = folder === 'AI Lab'
   const [entries, setEntries] = useState([{ kind: 'intro' }]),
     [value, setValue] = useState('')
   const history = useRef([]),
@@ -70,7 +76,7 @@ export default function App() {
     fullInput = useRef(null)
   const full = flat || (mobile && focus)
   const input = full ? fullInput : deskInput
-  const reading = app === 'Finder' && !!project
+  const reading = !!viewer || (app === 'Finder' && !!project)
   function zoom(on = true) {
     if (!on) {
       if (mobile && input.current) setValue(input.current.value)
@@ -80,9 +86,19 @@ export default function App() {
     if (on) projectHolo(null)
   }
   function open(name, p = null) {
+    setViewer(null)
     select(p)
-    if (name === 'Finder') setLab(!!p?.lab)
+    if (name === 'Finder') setFolder(p?.lab ? 'AI Lab' : 'Projects')
     show(name)
+    zoom()
+  }
+  function explore(section = 'Projects') {
+    open('Finder')
+    setFolder(section)
+  }
+  function view(kind, id) {
+    input.current?.blur()
+    setViewer({ kind, id })
     zoom()
   }
   function typeCommand() {
@@ -92,7 +108,8 @@ export default function App() {
   }
   function run(raw) {
     const command = raw.trim()
-    const [cmd, ...rest] = command.toLowerCase().split(/\s+/)
+    let [cmd, ...rest] = command.toLowerCase().split(/\s+/)
+    if (['open', 'cd'].includes(cmd) && rest.length) cmd = rest.shift()
     const arg = rest.join(' '),
       p = all.find((x) => x.slug === arg)
     if (input.current) input.current.value = ''
@@ -103,16 +120,17 @@ export default function App() {
     let result = { command }
     show('Terminal')
     switch (cmd) {
-      case 'help':
-      case 'ls':
       case 'neofetch':
-      case 'contact':
         result.kind = cmd
         break
+      case 'help':
+        explore('Commands')
+        break
+      case 'contact':
+        explore('Contact')
+        break
       case 'about':
-        result.text =
-          profile.bio +
-          ' My work spans retail automation, restaurant analytics and interactive learning tools.'
+        explore('About')
         break
       case 'ask':
         if (arg) {
@@ -122,24 +140,46 @@ export default function App() {
         break
       case 'project':
       case 'projects':
+      case 'ls':
+      case 'files':
+      case 'finder':
+      case 'explorer':
       case 'lab':
-        open('Finder')
-        setLab(cmd === 'lab')
-        result.kind = 'ls'
+        explore(cmd === 'lab' ? 'AI Lab' : 'Projects')
         break
       case 'resume':
-        open('Resume')
+      case 'résumé':
+      case 'cv':
+      case 'docs':
+      case 'documents':
+        explore('Documents')
+        break
+      case 'certification':
+      case 'certifications':
+      case 'certificates':
+      case 'certificate':
+      case 'certs':
+        explore('Certificates')
+        break
+      case 'bdm':
+        open(
+          'Finder',
+          projects.find((x) => x.slug === 'restaurant-analytics'),
+        )
+        break
+      case 'code':
+      case 'vscode':
+        view('code', ['trekking', 'retail-ai', 'linuxmaster'].includes(arg) ? arg : 'linuxmaster')
+        break
+      case 'pdf':
+        view('pdf', ['cloud', 'ethical', 'bdm'].includes(arg) ? arg : 'resume')
         break
       case 'open':
-        if (arg === 'resume') open('Resume')
-        else if (p) open('Finder', p)
-        else result.text = 'Try open retail-ai or open resume. Type ls to see project names.'
+        explore()
         break
       case 'back':
-        if (app === 'Finder' && project) {
-          open('Finder')
-          setLab(!!project.lab)
-        } else open('Terminal')
+        if (app === 'Finder' && project) explore(project.lab ? 'AI Lab' : 'Projects')
+        else open('Terminal')
         break
       case 'theme':
         if (Object.hasOwn(themes, arg)) {
@@ -244,6 +284,10 @@ export default function App() {
   }, [focus, app, project, flat, mobile, entries])
   useEffect(() => {
     function listen(e) {
+      if (viewer && e.key === 'Escape') {
+        setViewer(null)
+        return
+      }
       if (reading || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === 'Escape') {
         zoom(false)
@@ -279,7 +323,11 @@ export default function App() {
     typeCommand,
     project,
     lab,
-    setLab,
+    folder,
+    explore,
+    viewer,
+    view,
+    closeViewer: () => setViewer(null),
     entries,
     run,
     theme,
