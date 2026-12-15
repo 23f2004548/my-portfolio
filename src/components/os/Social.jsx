@@ -8,11 +8,11 @@ import {
   MapPin,
   Search,
   Star,
-  Twitter,
   FolderOpen,
 } from 'lucide-react'
 import { profile } from '../../portfolioData'
 import './social.css'
+import XProfile from './XProfile'
 
 // Public names provide an offline fallback. No tokens or private repository endpoints.
 const saved = [
@@ -52,7 +52,6 @@ const featured = ['my-portfolio', 'quiz-iitm', 'AQI-monotering-for-delhi-NCR', '
 const networks = {
   GitHub: [Github, '23f2004548', profile.github],
   LinkedIn: [Linkedin, 'data-satyam', profile.linkedin],
-  Twitter: [Twitter, '@genzneta', 'https://x.com/genzneta'],
 }
 function Repositories() {
   const [repos, update] = useState(saved),
@@ -142,15 +141,18 @@ function Repositories() {
   )
 }
 export default function Social({ name, run }) {
+  if (name === 'Twitter') return <XProfile />
+  return <ProfileCard name={name} run={run} />
+}
+function ProfileCard({ name, run }) {
   const [Icon, handle, url] = networks[name]
   const [imageFailed, fail] = useState(false)
-  const git = name === 'GitHub',
-    twitter = name === 'Twitter'
+  const git = name === 'GitHub'
   return (
     <div className={'social social-' + name} tabIndex={0}>
       <div className="profile-banner">
         <Icon />
-        <span>{twitter ? 'Twitter / X' : name}</span>
+        <span>{name}</span>
       </div>
       <div className="profile-main">
         <div className="social-actions">
@@ -165,7 +167,7 @@ export default function Social({ name, run }) {
             )}
           </div>
           <a href={url} target="_blank" rel="noreferrer">
-            Open {twitter ? 'on X' : name}
+            Open {name}
             <ArrowUpRight />
           </a>
         </div>
@@ -188,14 +190,10 @@ export default function Social({ name, run }) {
         ) : (
           <>
             <div className="profile-copy">
-              <h2>{twitter ? 'Profile preview' : 'About'}</h2>
+              <h2>About</h2>
               <p>{profile.bio}</p>
-              {!twitter && (
-                <>
-                  <h2>Community</h2>
-                  <p>{profile.experience}</p>
-                </>
-              )}
+              <h2>Community</h2>
+              <p>{profile.experience}</p>
               <div className="skill-tags">
                 {profile.skills
                   .split(', ')

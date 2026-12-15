@@ -9,6 +9,7 @@ const mime = {
   pdf: 'application/pdf',
   webm: 'video/webm',
   jpg: 'image/jpeg',
+  png: 'image/png',
   webp: 'image/webp',
 }
 function data(name) {
@@ -17,11 +18,14 @@ function data(name) {
 let html = read('index.html').toString()
 const code = files.filter((x) => x.endsWith('.js'))
 if (code.length !== 1) throw new Error('Expected one bundled module')
-const js = read('assets/' + code[0])
+let js = read('assets/' + code[0])
   .toString()
   .replaceAll('./mark.svg', data('mark.svg'))
   .replaceAll('./Satyam-Kumar-Resume.pdf', data('Satyam-Kumar-Resume.pdf'))
   .replaceAll('</script', '<\\/script')
+for (const image of readdirSync('dist/social')) {
+  js = js.replaceAll('./social/' + image, data('social/' + image))
+}
 let css = read('assets/' + files.find((x) => x.endsWith('.css'))).toString()
 for (const name of files.filter((x) => /\.woff2?$/.test(x)).sort((a, b) => b.length - a.length))
   css = css.replaceAll('./' + name, data('assets/' + name))
