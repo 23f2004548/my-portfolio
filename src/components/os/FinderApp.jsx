@@ -22,7 +22,6 @@ import {
   ArrowDownAZ,
   ArrowUpZA,
   PanelLeft,
-  AppWindow,
   BookOpen,
   FolderOpen,
   GraduationCap,
@@ -88,15 +87,17 @@ function Info({ folder, run }) {
     return (
       <div className="info-file">
         <h2>Contact Satyam</h2>
-        {[
-          [profile.email, 'mailto:' + profile.email],
-          ['GitHub · 23f2004548', profile.github],
-          ['LinkedIn · data-satyam', profile.linkedin],
-        ].map(([label, url]) => (
+        {[[profile.email, 'mailto:' + profile.email]].map(([label, url]) => (
           <a key={label} href={url} target="_blank" rel="noreferrer">
             {label}
             <ArrowUpRight />
           </a>
+        ))}
+        {['GitHub', 'LinkedIn', 'Twitter'].map((label) => (
+          <button key={label} onClick={() => run(label)}>
+            {label}
+            <ChevronRight />
+          </button>
         ))}
       </div>
     )
@@ -198,6 +199,7 @@ export default function FinderApp(s) {
   function launch(label, doc) {
     expand(false)
     if (doc) return view('pdf', doc)
+    if (label === 'GitHub' || label === 'LinkedIn') return open(label)
     if (label === 'VS Code') return view('code', 'linuxmaster')
     if (label === 'PDF Reader') return view('pdf', 'resume')
     if (label === 'Terminal') return s.mobile ? s.typeCommand() : open('Terminal')
@@ -230,12 +232,6 @@ export default function FinderApp(s) {
                   <span>{label}</span>
                 </>
               )
-              if (label === 'GitHub' || label === 'LinkedIn')
-                return (
-                  <a key={label} href={profile[label.toLowerCase()]} target="_blank" rel="noreferrer">
-                    {content}
-                  </a>
-                )
               return (
                 <button
                   key={label}

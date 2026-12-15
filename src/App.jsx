@@ -9,6 +9,7 @@ import {
   Move3d,
   Github,
   Linkedin,
+  Twitter,
   Mail,
   Terminal,
   FolderOpen,
@@ -41,6 +42,9 @@ const choices = [
   'documents',
   'vscode',
   'pdf',
+  'linkedin',
+  'twitter',
+  'github',
   'contact',
   'ls',
   'neofetch',
@@ -55,7 +59,7 @@ const choices = [
 ]
 const phone = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 540px)')
 export default function App() {
-  const [app, show] = useState('Terminal'),
+  const [windows, setWindows] = useState([{ name: 'Terminal' }]),
     [focus, setFocus] = useState(false),
     [flat, setFlat] = useState(false)
   const [mobile, setMobile] = useState(phone.matches)
@@ -66,7 +70,7 @@ export default function App() {
   const [project, select] = useState(null),
     [holo, projectHolo] = useState(null),
     [folder, setFolder] = useState('Projects'),
-    [viewer, setViewer] = useState(null)
+    [reading, setReading] = useState(false)
   const lab = folder === 'AI Lab'
   const [entries, setEntries] = useState([{ kind: 'intro' }]),
     [value, setValue] = useState('')
@@ -76,7 +80,27 @@ export default function App() {
     fullInput = useRef(null)
   const full = flat || (mobile && focus)
   const input = full ? fullInput : deskInput
-  const reading = !!viewer || (app === 'Finder' && !!project)
+  const front = windows.findLast((w) => !w.minimized)
+  const app = front?.name || 'Desktop'
+  const commandApp = app === 'Finder' || app === 'Terminal'
+  function show(name, options) {
+    setReading(false)
+    setWindows((list) => [
+      ...list.filter((w) => w.name !== name),
+      { ...list.find((w) => w.name === name), name, minimized: false, ...options },
+    ])
+  }
+  function hide(name, minimize = false) {
+    setWindows((list) =>
+      minimize
+        ? list.map((w) => (w.name === name ? { ...w, minimized: true } : w))
+        : list.filter((w) => w.name !== name),
+    )
+  }
+  function backFrom(win) {
+    hide(win.name)
+    if (win.article) open('Finder', win.article)
+  }
   function zoom(on = true) {
     if (!on) {
       if (mobile && input.current) setValue(input.current.value)
@@ -86,10 +110,13 @@ export default function App() {
     if (on) projectHolo(null)
   }
   function open(name, p = null) {
-    setViewer(null)
-    select(p)
-    if (name === 'Finder') setFolder(p?.lab ? 'AI Lab' : 'Projects')
+    input.current?.blur()
     show(name)
+    if (name === 'Finder') {
+      select(p)
+      setFolder(p?.lab ? 'AI Lab' : 'Projects')
+      setReading(!!p)
+    }
     zoom()
   }
   function explore(section = 'Projects') {
@@ -98,7 +125,11 @@ export default function App() {
   }
   function view(kind, id) {
     input.current?.blur()
-    setViewer({ kind, id })
+    show(kind === 'code' ? 'VS Code' : 'PDF Reader', {
+      id,
+      article: reading ? project : null,
+      version: performance.now(),
+    })
     zoom()
   }
   function typeCommand() {
@@ -118,8 +149,23 @@ export default function App() {
     history.current.push(command)
     cursor.current = history.current.length
     let result = { command }
-    show('Terminal')
+    if (
+      !commandApp ||
+      reading ||
+      ['ask', 'neofetch', 'clear', 'theme', 'gravity', 'visualize'].includes(cmd)
+    )
+      show('Terminal')
     switch (cmd) {
+      case 'twitter':
+      case 'x':
+        open('Twitter')
+        break
+      case 'linkedin':
+        open('LinkedIn')
+        break
+      case 'github':
+        open('GitHub')
+        break
       case 'neofetch':
         result.kind = cmd
         break
@@ -178,7 +224,7 @@ export default function App() {
         explore()
         break
       case 'back':
-        if (app === 'Finder' && project) explore(project.lab ? 'AI Lab' : 'Projects')
+        if (reading && project) explore(project.lab ? 'AI Lab' : 'Projects')
         else open('Terminal')
         break
       case 'theme':
@@ -215,7 +261,10 @@ export default function App() {
       default: {
         const item = all.find((x) => x.slug === cmd)
         if (item) open('Finder', item)
-        else result.text = 'Command not found. Type help for a list of commands.'
+        else {
+          show('Terminal')
+          result.text = 'Command not found. Type help for a list of commands.'
+        }
       }
     }
     setEntries((prev) => [...prev.slice(-99), result])
@@ -273,22 +322,25 @@ export default function App() {
     }
   }, [mobile, full])
   useEffect(() => {
-    if (reading || !(focus || flat) || mobile) return
-    const focusInput = () => input.current?.focus({ preventScroll: true })
+    if (reading || !commandApp || !(focus || flat) || mobile) return
+    const focusInput = () => {
+      if (!document.activeElement?.matches('input:focus,select:focus,textarea:focus'))
+        input.current?.focus({ preventScroll: true })
+    }
     const frame = requestAnimationFrame(focusInput)
     const timer = setTimeout(focusInput, 120)
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
     }
-  }, [focus, app, project, flat, mobile, entries])
+  }, [focus, app, project, folder, flat, mobile, entries, reading])
   useEffect(() => {
     function listen(e) {
-      if (viewer && e.key === 'Escape') {
-        setViewer(null)
+      if (reading || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
+      if (!commandApp && front) {
+        if (e.key === 'Escape') backFrom(front)
         return
       }
-      if (reading || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === 'Escape') {
         zoom(false)
         projectHolo(null)
@@ -325,9 +377,11 @@ export default function App() {
     lab,
     folder,
     explore,
-    viewer,
+    windows,
+    show,
+    hide,
+    backFrom,
     view,
-    closeViewer: () => setViewer(null),
     entries,
     run,
     theme,
@@ -419,12 +473,15 @@ export default function App() {
             </button>
           )}
           <nav className="flex items-center">
-            <a href={profile.github} target="_blank" aria-label="GitHub">
-              <Github />
-            </a>
-            <a href={profile.linkedin} target="_blank" aria-label="LinkedIn">
-              <Linkedin />
-            </a>
+            {[
+              [Github, 'GitHub'],
+              [Linkedin, 'LinkedIn'],
+              [Twitter, 'Twitter'],
+            ].map(([Icon, name]) => (
+              <button key={name} aria-label={name} title={name} onClick={() => open(name)}>
+                <Icon />
+              </button>
+            ))}
             <a aria-label="Email" href={'mailto:' + profile.email}>
               <Mail />
             </a>

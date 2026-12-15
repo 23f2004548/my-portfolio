@@ -1,0 +1,268 @@
+.social {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--site, #172027);
+  color: #f1f5f9;
+  font:
+    15px/1.48 'Inter Variable',
+    sans-serif;
+  --brand: #70baff;
+  scrollbar-width: thin;
+}
+.social-Twitter {
+  --site: #080b0f;
+  --brand: #59bdff;
+}
+.social-GitHub {
+  --site: #0d1117;
+}
+.profile-banner {
+  height: 105px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 19px 24px;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+  background:
+    radial-gradient(circle at 15% 180%, #96d0e2 29%, transparent 29.2%),
+    radial-gradient(circle at 77% -100%, #377792 46%, transparent 46.2%),
+    linear-gradient(120deg, #9ec1d0, #52788a);
+}
+.profile-banner svg {
+  width: 27px;
+  height: 27px;
+}
+.social-Twitter .profile-banner {
+  background:
+    radial-gradient(ellipse at 30% 165%, #0ac5f1, transparent 58%),
+    repeating-radial-gradient(ellipse at 20% 150%, transparent 0 20px, #b1e1ff22 21px 22px),
+    linear-gradient(120deg, #1457a9, #172234);
+}
+.social-GitHub .profile-banner {
+  height: 70px;
+  background:
+    linear-gradient(135deg, #14395199, #171929aa),
+    radial-gradient(#7894ad75 1.2px, transparent 1.5px) 0 0/13px 13px;
+}
+.profile-main {
+  padding: 0 clamp(16px, 4.2cqw, 35px) 27px;
+}
+.social-actions,
+.social-actions a,
+.place,
+.place span,
+.social-links,
+.social-links button,
+.skill-tags,
+.repo-title,
+.repo-block label,
+.repo-grid strong,
+.repo-grid a div,
+.repo-grid a div span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.social-actions {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.monogram {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #355e81, #131830);
+  border: 4px solid var(--site);
+  width: 88px;
+  height: 88px;
+  margin-top: -42px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 30px;
+  letter-spacing: -2px;
+  font-weight: 700;
+}
+.social-actions a,
+.social-links button {
+  background: var(--brand);
+  color: #081828;
+  font-weight: 640;
+  font-size: 14px;
+  border-radius: 30px;
+  padding: 9px 15px;
+}
+.social-actions a:hover,
+.social-links button:hover {
+  filter: brightness(1.16);
+}
+.social-Twitter .social-actions a {
+  background: white;
+}
+.social-GitHub .social-actions a {
+  background: #222831;
+  color: white;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+}
+.profile-main svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.profile-main h1 {
+  font-size: 26px;
+  letter-spacing: -0.8px;
+  font-weight: 710;
+  margin-top: 10px;
+}
+.profile-main .handle,
+.place,
+.repo-block small {
+  color: #a6b6c7;
+  font-size: 14px;
+}
+.headline {
+  font-weight: 530;
+  font-size: 17px;
+  margin: 10px 0 5px;
+}
+.place {
+  flex-wrap: wrap;
+  gap: 3px 20px;
+}
+.profile-copy,
+.repo-block {
+  border-top: 1px solid #fff2;
+  margin-top: 18px;
+}
+.profile-main h2 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+  margin: 17px 0 6px;
+  font-weight: 640;
+}
+.profile-copy p {
+  color: #dae3ed;
+}
+.skill-tags,
+.social-links {
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.skill-tags span {
+  border-radius: 7px;
+  padding: 4px 9px;
+  color: #a7c9f3;
+  background: #6285a528;
+  font-size: 13px;
+}
+.social-links button {
+  background: transparent;
+  border: 1px solid #ffffff40;
+  color: var(--brand);
+}
+.repo-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+}
+.repo-title h2 {
+  margin: 0;
+}
+.repo-title h2 small {
+  border-radius: 18px;
+  background: #ffffff17;
+  padding: 2px 7px;
+}
+.repo-block label {
+  padding: 8px 12px;
+  border: 1px solid #3a4250;
+  border-radius: 7px;
+  color: #a6b6c7;
+  margin-bottom: 14px;
+}
+.repo-block label:focus-within {
+  border-color: var(--brand);
+}
+.repo-block input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  outline: none;
+  color: white;
+}
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 12px;
+}
+.repo-grid a {
+  border: 1px solid #30363d;
+  background: #121820;
+  border-radius: 8px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.repo-grid a:hover {
+  border-color: #7da4c2;
+  background: #19232f;
+}
+.repo-grid strong {
+  color: #69b4ff;
+  font-size: 15px;
+  font-weight: 570;
+}
+.repo-grid strong svg:last-child {
+  margin-left: auto;
+}
+.repo-grid a p,
+.repo-grid a div:not(:empty) {
+  margin-top: 8px;
+  color: #b1bdcc;
+  font-size: 13px;
+  gap: 14px;
+}
+.repo-grid a div span {
+  gap: 4px;
+}
+@container (max-width:450px) {
+  .profile-banner {
+    height: 84px;
+    padding: 13px 17px;
+    font-size: 17px;
+  }
+  .monogram {
+    width: 76px;
+    height: 76px;
+    margin-top: -34px;
+  }
+  .social-actions a,
+  .social-links button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .profile-main h1 {
+    font-size: 23px;
+  }
+  .headline,
+  .social {
+    font-size: 14px;
+  }
+  .place,
+  .profile-main .handle {
+    font-size: 13px;
+  }
+}
+.monogram {
+  position: relative;
+}
+.monogram img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

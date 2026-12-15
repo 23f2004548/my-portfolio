@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { memo, useState, useEffect, useRef } from 'react'
 import {
-  ArrowLeft,
   X,
   ChevronLeft,
   ChevronRight,
@@ -138,6 +137,7 @@ function Workspace({ id, mobile, sources }) {
     [wrap, wrapLines] = useState(mobile),
     [query, filter] = useState(''),
     [copied, copy] = useState(false)
+  useEffect(() => toggle(!mobile), [mobile])
   const code = sources[slug][file]
   const groups = {}
   for (const path of Object.keys(sources[slug])) {
@@ -174,7 +174,7 @@ function Workspace({ id, mobile, sources }) {
           title="Find file"
           onClick={() => {
             toggle(true)
-            requestAnimationFrame(() => document.querySelector('.ide input')?.focus())
+            requestAnimationFrame(() => body.current?.closest('.ide')?.querySelector('input')?.focus())
           }}
         >
           <Search />
@@ -287,17 +287,19 @@ function Workspace({ id, mobile, sources }) {
     </div>
   )
 }
-function Pdf({ id, mobile }) {
+function Pdf({ id, mobile, active }) {
   const [doc, setDoc] = useState(documents.find((d) => d.id === id)),
     [page, go] = useState(1),
     [zoom, scale] = useState(100),
     [side, toggle] = useState(!mobile)
+  useEffect(() => toggle(!mobile), [mobile])
   const preview = (n) => asset(doc.id + '-' + n + '.webp')
   const url = doc.id === 'resume' ? './Satyam-Kumar-Resume.pdf' : asset(doc.id + '.pdf')
   function turn(n) {
     go(Math.min(doc.pages, Math.max(1, n)))
   }
   useEffect(() => {
+    if (!active) return
     const arrows = (e) => {
       if (/INPUT|SELECT/.test(e.target.tagName)) return
       if (e.key === 'ArrowRight') turn(page + 1)
@@ -305,7 +307,7 @@ function Pdf({ id, mobile }) {
     }
     window.addEventListener('keydown', arrows)
     return () => window.removeEventListener('keydown', arrows)
-  }, [page, doc])
+  }, [page, doc, active])
   return (
     <div className="pdf-view">
       <div className="pdf-controls">
@@ -386,23 +388,11 @@ function Pdf({ id, mobile }) {
     </div>
   )
 }
-export function Viewer(s) {
-  const code = s.viewer.kind === 'code'
+export const Viewer = memo(function Viewer({ win, active, compact }) {
+  const Pane = win.name === 'VS Code' ? Code : Pdf
   return (
-    <section className="viewer" aria-label={code ? 'VS Code' : 'PDF Reader'}>
-      <div className="view-bar">
-        <button title="Back" onClick={s.closeViewer}>
-          <ArrowLeft /> Back
-        </button>
-        <strong>
-          {code ? <CodeMark /> : <PdfMark />}
-          {code ? 'VS Code' : 'PDF Reader'}
-        </strong>
-        <button aria-label="Close viewer" onClick={s.closeViewer}>
-          <X />
-        </button>
-      </div>
-      {code ? <Code id={s.viewer.id} mobile={s.mobile} /> : <Pdf id={s.viewer.id} mobile={s.mobile} />}
+    <section className="viewer">
+      <Pane key={win.version} id={win.id} mobile={compact} active={active} />
     </section>
   )
-}
+})
