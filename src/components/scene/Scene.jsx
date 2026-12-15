@@ -10,19 +10,33 @@ import HoloProjector from './HoloProjector'
 import Studio from './Studio'
 import { themes } from '../../portfolioData'
 
-function Rig({ focus, mobile }) {
+function Rig({ focus, mobile, projecting }) {
   const { camera, size } = useThree()
   const controls = useRef(),
     first = useRef(true)
   useLayoutEffect(() => {
     const aspect = size.width / size.height
-    const dist = focus
-      ? Math.max(4.68, 6.7 / aspect) / (2 * Math.tan((Math.PI * camera.fov) / 360))
-      : 16 * Math.max(1, (mobile ? 11.62 : 12.22) / (7.68 * aspect))
-    const target = focus ? screen.clone() : new T.Vector3(0, mobile ? 1.7 : 1.405, 0)
+    // Match the projected 16:10 display to the space between the bezel and controls.
+    const sideControls = aspect >= 1.67
+    const screenWidth = sideControls
+      ? Math.min(size.height * 0.933 * 1.6, size.width - 116)
+      : Math.min(size.width * 0.946, (size.height - 76) * 1.6)
+    const focusHeight = (6.1 * size.height) / Math.max(screenWidth, 1)
+    const compact = mobile && aspect < 1
+    // Raise the camera during a projection so the display clears the floating graph.
+    const deskHeight = Math.max(projecting ? 7.6 : 6.38, (compact ? 7.78 : 10.95) / aspect)
+    const dist = (focus ? focusHeight : deskHeight) / (2 * Math.tan((Math.PI * camera.fov) / 360))
+    const target = focus ? screen.clone() : new T.Vector3(0, compact ? 1.62 : 1.5, 0)
+    if (focus && !sideControls) {
+      const down = Math.max(0, 57 - (size.height - screenWidth / 1.6) / 2)
+      target.addScaledVector(
+        new T.Vector3(0, Math.cos(tilt), Math.sin(tilt)),
+        (down * focusHeight) / size.height,
+      )
+    }
     const dest = focus
       ? new T.Vector3(0, -Math.sin(tilt), Math.cos(tilt))
-      : new T.Vector3(0.048, 0.337, 0.94).normalize()
+      : new T.Vector3(0.032, projecting ? 0.43 : 0.208, 0.978).normalize()
     dest.multiplyScalar(dist).add(target)
     const cfg = {
       duration: first.current || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.03,
@@ -30,7 +44,7 @@ function Rig({ focus, mobile }) {
     }
     const orbit = controls.current
     orbit.minDistance = 0
-    orbit.maxDistance = 100
+    orbit.maxDistance = Infinity
     const timeline = gsap.timeline({
       onUpdate: () => {
         camera.lookAt(orbit.target)
@@ -47,7 +61,7 @@ function Rig({ focus, mobile }) {
       .to(camera.position, { x: dest.x, y: dest.y, z: dest.z, ...cfg }, 0)
     first.current = false
     return () => timeline.kill()
-  }, [size.width, size.height, focus, mobile, camera])
+  }, [size.width, size.height, focus, mobile, projecting, camera])
   return (
     <OrbitControls
       ref={controls}
@@ -70,10 +84,10 @@ export default function Scene({ state, holo }) {
       className="studio"
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       dpr={[1, 1.65]}
-      camera={{ fov: 27, near: 0.1, far: 110, position: [0.6, 5.38, 12.22] }}
+      camera={{ fov: 15, near: 0.1, far: 240, position: [0.78, 6.55, 23.7] }}
       onCreated={({ gl }) => gl.setClearColor('#0d0a19')}
     >
-      <Rig focus={state.focus} mobile={state.mobile} />
+      <Rig focus={state.focus} mobile={state.mobile} projecting={!!holo} />
       <Studio />
       <hemisphereLight args={['#dddfff', '#392544', holo ? 0.14 : 0.82]} />
       <directionalLight position={[2, 6, 4]} intensity={holo ? 0.1 : 1.05} color="#d8dcff" />

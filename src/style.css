@@ -731,3 +731,80 @@ input:focus + .caret {
 input:not(:placeholder-shown) + .caret {
   display: none;
 }
+
+/* Leave the extra display area clear at both camera distances. */
+@media (min-width: 768px) {
+  header.hud {
+    top: 2.4%;
+    left: 2.1%;
+    right: 2.1%;
+  }
+  footer.hud {
+    bottom: 2%;
+  }
+  .focused:not(.full) header.hud {
+    top: 6px;
+  }
+  .focused:not(.full) .control {
+    padding: 7px 12px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1400px) {
+  header.hud .control:first-child {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 10px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 7px;
+  }
+}
+@media (min-aspect-ratio: 167/100) and (min-width: 768px) {
+  .focused:not(.full) header.hud {
+    top: 16px;
+    left: 10px;
+    right: 10px;
+    align-items: flex-start;
+  }
+  .focused:not(.full) header .gap-3 {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  .focused:not(.full) .control {
+    width: 39px;
+    height: 39px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .focused:not(.full) .control kbd {
+    display: none;
+  }
+  .focused:not(.full) .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 767px) {
+  .studio {
+    mask-image: linear-gradient(transparent 8%, black 26%, black 69%, transparent 88%);
+  }
+  .mobileIntro {
+    top: 14%;
+  }
+}
+@media (max-width: 767px) and (min-aspect-ratio: 7/10) {
+  .mobileIntro {
+    display: none;
+  }
+  .studio {
+    mask-image: none;
+  }
+  footer.hud {
+    bottom: 3%;
+  }
+  footer nav {
+    display: none;
+  }
+}

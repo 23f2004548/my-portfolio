@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import { paint, glow, useSlab } from './materials'
 import { Shadow } from './Studio'
@@ -158,6 +158,10 @@ function Mug({ floating }) {
   )
 }
 function Card({ id, state }) {
+  const compact = useThree(({ size }) => size.width < 768 && size.width < size.height)
+  const x = compact ? (id ? 1.24 : -1.24) : 4.12 + id * 0.075
+  const z = compact ? 4.55 : 1.16 + id * 1.11
+  const angle = compact ? (id ? -0.13 : 0.13) : 0.29 - id * 0.18
   const ref = useRef(),
     body = useRef(),
     busy = useRef(false)
@@ -213,15 +217,16 @@ function Card({ id, state }) {
       .to(el.position, { x: 3.39, y: 0.096, duration: 0.35 })
       .call(() => state.run(id ? 'projects' : 'open resume'))
       .to(el.position, { x: 4.25, duration: 0.3 }, '+=.23')
-      .to(el.position, { x: 4.12 + id * 0.075, z: 1.16 + id * 1.11, y: 0.04, duration: 0.57 })
-      .to(el.rotation, { y: 0.29 - id * 0.18, duration: 0.4 }, '-=.4')
+      .to(el.position, { x, z, y: 0.04, duration: 0.57 })
+      .to(el.rotation, { y: angle, duration: 0.4 }, '-=.4')
   }
   return (
     <group ref={body}>
       <group
         ref={ref}
-        position={[4.12 + id * 0.075, 0.04, 1.16 + id * 1.11]}
-        rotation-y={0.29 - id * 0.18}
+        position={[x, 0.04, z]}
+        scale={compact ? 1.38 : 1}
+        rotation-y={angle}
         onClick={insert}
         {...pointer}
       >

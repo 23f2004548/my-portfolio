@@ -280,6 +280,8 @@ export default function App() {
           <button
             className="control"
             aria-label="Toggle audio"
+            title={muted ? 'Turn audio on' : 'Mute audio'}
+            aria-pressed={!muted}
             onClick={() => {
               audio(muted)
               mute(!muted)
@@ -290,6 +292,8 @@ export default function App() {
           {!flat && (
             <button
               className="control"
+              aria-label={focus ? 'Desk view' : mobile ? 'Full screen' : 'Focus mode'}
+              title={focus ? 'Desk view' : 'Focus mode'}
               onClick={() => {
                 zoom(!focus)
                 if (app === 'Desktop') show('Terminal')
