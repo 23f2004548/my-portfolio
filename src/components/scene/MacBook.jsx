@@ -192,7 +192,9 @@ export default function MacBook({ state, panelHeight }) {
           occlude={[panel]}
           zIndexRange={[50, 1]}
         >
-          <Desktop {...state} displaySize={{ width: pixels, height: (pixels * panelHeight) / 6.1 }} />
+          {!state.full && (
+            <Desktop {...state} displaySize={{ width: pixels, height: (pixels * panelHeight) / 6.1 }} />
+          )}
         </Html>
         <mesh position={[0, lidHeight - 0.055, 0.063]}>
           <circleGeometry args={[0.024, 16]} />

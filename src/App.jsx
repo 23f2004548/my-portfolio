@@ -66,10 +66,16 @@ export default function App() {
     [value, setValue] = useState('')
   const history = useRef([]),
     cursor = useRef(0),
-    input = useRef(null)
+    deskInput = useRef(null),
+    fullInput = useRef(null)
+  const full = flat || (mobile && focus)
+  const input = full ? fullInput : deskInput
   const reading = app === 'Finder' && !!project
   function zoom(on = true) {
-    if (!on) input.current?.blur()
+    if (!on) {
+      if (mobile && input.current) setValue(input.current.value)
+      input.current?.blur()
+    }
     setFocus(on)
     if (on) projectHolo(null)
   }
@@ -82,7 +88,7 @@ export default function App() {
   function typeCommand() {
     // Focus in the tap event so mobile browsers can open the software keyboard.
     flushSync(() => open('Terminal'))
-    input.current?.focus({ preventScroll: true })
+    fullInput.current?.focus({ preventScroll: true })
   }
   function run(raw) {
     const command = raw.trim()
@@ -206,7 +212,6 @@ export default function App() {
     phone.addEventListener('change', resize)
     return () => phone.removeEventListener('change', resize)
   }, [])
-  const full = flat || (mobile && focus)
   useEffect(() => {
     const area = window.visualViewport
     if (!mobile || !full || !area) return
@@ -298,7 +303,7 @@ export default function App() {
         (full ? 'full' : '')
       }
     >
-      {!full && (
+      {!flat && (
         <RenderGuard fallback={() => setFlat(true)}>
           <Scene state={state} holo={holo} />
         </RenderGuard>

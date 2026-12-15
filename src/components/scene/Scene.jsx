@@ -87,7 +87,12 @@ function Laptop({ state, holo }) {
   const panelHeight = portrait ? T.MathUtils.clamp((3.25 * height) / width, 3.8125, 6.5) : 3.8125
   return (
     <>
-      <Rig focus={state.focus} mobile={state.mobile} projecting={!!holo} panelHeight={panelHeight} />
+      <Rig
+        focus={state.focus && !state.mobile}
+        mobile={state.mobile}
+        projecting={!!holo}
+        panelHeight={panelHeight}
+      />
       <MacBook state={state} panelHeight={panelHeight} />
     </>
   )
@@ -97,6 +102,8 @@ export default function Scene({ state, holo }) {
   return (
     <Canvas
       className="studio"
+      frameloop={state.full ? 'never' : 'always'}
+      style={state.full ? { visibility: 'hidden', pointerEvents: 'none', height: '100dvh' } : undefined}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       dpr={[1, state.mobile ? 1.35 : 1.65]}
       camera={{ fov: 15, near: 0.1, far: 240, position: [0.78, 6.55, 23.7] }}
