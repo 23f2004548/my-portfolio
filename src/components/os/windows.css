@@ -93,7 +93,7 @@
 }
 .window-back {
   position: absolute;
-  right: 9px;
+  right: 52px;
   display: flex;
   gap: 5px;
   align-items: center;
@@ -107,6 +107,28 @@
 }
 .window-back:hover {
   background: #fff2;
+}
+.window-close {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 8px;
+  background: #ffffff12;
+  color: #eeeef5;
+  touch-action: none;
+}
+.window-close svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.2;
+}
+.window-close:hover,
+.window-close:focus-visible {
+  background: #cd3d46;
+  color: white;
 }
 .managed .viewer {
   position: relative;
@@ -213,9 +235,25 @@
   inset: 33px 0 72px;
 }
 .phone .os .managed .titlebar {
-  padding: 0 0 0 58px;
+  padding: 0 48px 0 94px;
   font-size: 14px;
   height: 41px;
+}
+.phone .os .managed .titlebar:has(.window-back) {
+  padding-right: 86px;
+}
+.phone .os .managed .window-close {
+  width: 36px;
+  height: 32px;
+  right: 7px;
+}
+.phone .os .managed .window-back {
+  right: 45px;
+  width: 38px;
+  justify-content: center;
+}
+.phone .managed .window-back span {
+  display: none;
 }
 .phone .os .managed .lights {
   left: 2px;
@@ -291,7 +329,7 @@
     display: none;
   }
   .managed .window-back {
-    right: 5px;
+    right: 48px;
   }
   .managed .caption svg {
     width: 17px;
@@ -304,17 +342,18 @@
 @container (max-width:360px) {
   .phone .os .managed .caption {
     font-size: 12px;
-    max-width: calc(100% - 52px);
   }
   .phone .managed .caption svg {
     display: none;
   }
-  .phone .managed .titlebar:has(.window-back) {
-    padding-left: 44px;
-  }
   .managed .status-line select {
     max-width: 55%;
   }
+}
+.phone .os .managed .caption {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
 }
 @container (max-height:330px) {
   .os .managed .titlebar,

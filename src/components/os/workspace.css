@@ -313,7 +313,7 @@
 .file-tabs button:first-child {
   display: none;
 }
-.file-tabs span {
+.file-tabs > span {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -321,7 +321,41 @@
   margin-right: auto;
   background: #222;
   border-top: 2px solid #299cfa;
-  padding: 11px 15px;
+  padding: 3px 6px 3px 12px;
+}
+.file-tabs .tab-name {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.viewer .file-tabs .close-file {
+  min-width: 28px;
+  min-height: 30px;
+  flex: none;
+}
+.viewer .close-file svg {
+  color: #d4d6dd;
+  width: 16px;
+  height: 16px;
+}
+.closed-file {
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: #b8bcc4;
+  overflow: auto;
+}
+.viewer .closed-file .code-mark {
+  width: 55px;
+  height: 55px;
+  opacity: 0.65;
+}
+.closed-file button {
+  padding: 0 12px;
+  color: #7dc6ff;
+  background: #ffffff09;
 }
 .path,
 .source-note {
@@ -499,9 +533,10 @@
   .file-tabs button:first-child {
     display: flex;
   }
-  .file-tabs span {
+  .file-tabs > span {
     font-size: 13px;
-    padding: 10px 6px;
+    padding: 3px 3px 3px 6px;
+    gap: 5px;
   }
   .file-tabs {
     padding-right: 4px;

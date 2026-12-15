@@ -179,6 +179,14 @@ export default function AppWindow({
             <ArrowLeft /> <span>Back</span>
           </button>
         )}
+        <button
+          className="window-close"
+          aria-label={'Close ' + name + ' window'}
+          title={'Close ' + name}
+          onClick={() => hide(name)}
+        >
+          <X aria-hidden="true" />
+        </button>
       </div>
       {children(w < 932)}
       {edges.map((edge) => (

@@ -222,41 +222,73 @@ function Workspace({ id, mobile, sources }) {
         </aside>
       )}
       <div className="editor">
-        <div className="file-tabs">
-          <button aria-label="Show files" onClick={() => toggle(!side)}>
-            <Files />
-          </button>
-          <span>
-            <FileCode2 />
-            {nameOf(file)}
-          </span>
-          <button title="Word wrap" aria-pressed={wrap} onClick={() => wrapLines(!wrap)}>
-            <WrapText />
-          </button>
-          <button title="Copy code" onClick={copyCode}>
-            {copied === true ? <Check /> : <Copy />}
-          </button>
-        </div>
-        <div className="path">
-          {copied ? (copied === true ? 'Copied to clipboard' : copied) : file.split('/').join('  ›  ')}
-        </div>
-        <div className="source-note">
-          {slug === 'retail-ai'
-            ? 'Illustrative example · synthetic data'
-            : slug === 'trekking'
-              ? 'Application source · credentials removed'
-              : 'Source selection · quiz-iitm'}
-        </div>
-        <div key={file} className={'lines ' + (wrap ? 'wrap' : '')} tabIndex={0} ref={body}>
-          {code.split('\n').map((line, i) => (
-            <div key={i} data-line={i + 1}>
-              <code>
-                <Highlight line={line} />
-                {'\n'}
-              </code>
+        {!file ? (
+          <div className="closed-file" ref={body}>
+            <CodeMark />
+            <p>No file open</p>
+            <button
+              onClick={() => {
+                filter('')
+                toggle(true)
+              }}
+            >
+              <Files /> Browse files
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="file-tabs">
+              <button aria-label="Show files" onClick={() => toggle(!side)}>
+                <Files />
+              </button>
+              <span title={file}>
+                <FileCode2 />
+                <span className="tab-name">{nameOf(file)}</span>
+                <button
+                  className="close-file"
+                  aria-label={'Close tab ' + nameOf(file)}
+                  title="Close tab"
+                  onClick={() => {
+                    choose(null)
+                    copy(false)
+                  }}
+                >
+                  <X />
+                </button>
+              </span>
+              <button title="Word wrap" aria-pressed={wrap} onClick={() => wrapLines(!wrap)}>
+                <WrapText />
+              </button>
+              <button title="Copy code" onClick={copyCode}>
+                {copied === true ? <Check /> : <Copy />}
+              </button>
             </div>
-          ))}
-        </div>
+            <div className="path">
+              {copied
+                ? copied === true
+                  ? 'Copied to clipboard'
+                  : copied
+                : file.split('/').join('  ›  ')}
+            </div>
+            <div className="source-note">
+              {slug === 'retail-ai'
+                ? 'Illustrative example · synthetic data'
+                : slug === 'trekking'
+                  ? 'Application source · credentials removed'
+                  : 'Source selection · quiz-iitm'}
+            </div>
+            <div key={file} className={'lines ' + (wrap ? 'wrap' : '')} tabIndex={0} ref={body}>
+              {code.split('\n').map((line, i) => (
+                <div key={i} data-line={i + 1}>
+                  <code>
+                    <Highlight line={line} />
+                    {'\n'}
+                  </code>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <div className="status-line">
         <select
@@ -278,7 +310,7 @@ function Workspace({ id, mobile, sources }) {
               </option>
             ))}
         </select>
-        <span>{language(file)}</span>
+        <span>{file ? language(file) : ''}</span>
         <span>
           <LockKeyhole />
           Read only
