@@ -43,8 +43,19 @@ export default function Desktop(s) {
   return (
     <section
       className={'os ' + (s.full ? 'standalone ' : '') + s.theme}
-      style={{ '--accent': themes[s.theme] }}
-      onClickCapture={() => {
+      style={{ '--accent': themes[s.theme], ...s.displaySize }}
+      onClickCapture={(e) => {
+        if (
+          s.mobile &&
+          !s.full &&
+          app === 'Terminal' &&
+          e.target.closest('.terminal') &&
+          !e.target.closest('a,button')
+        ) {
+          e.stopPropagation()
+          s.typeCommand()
+          return
+        }
         if (!s.focus) s.zoom()
       }}
     >
@@ -90,7 +101,7 @@ export default function Desktop(s) {
               aria-label="Terminal"
               title="Terminal"
               className="term"
-              onClick={() => open('Terminal')}
+              onClick={s.mobile ? s.typeCommand : () => open('Terminal')}
             >
               <Terminal />
             </button>

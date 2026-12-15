@@ -58,6 +58,7 @@ export function Command({ input, run, value, onKey }) {
       <div className="relative flex-1 min-w-0">
         <input
           ref={input}
+          enterKeyHint="go"
           aria-label="Terminal command"
           autoComplete="off"
           autoCapitalize="off"
@@ -140,12 +141,17 @@ function Output({ entry: e, run }) {
 }
 export default function TerminalApp(s) {
   const scroll = useRef()
+  const shortcuts =
+    s.mobile && !s.full
+      ? ['help', 'projects', 'about', 'resume']
+      : ['help', 'projects', 'neofetch', 'visualize', s.floating ? 'gravity on' : 'gravity off']
   useEffect(() => {
     const el = scroll.current
     const bottom = () => (el.scrollTop = el.scrollHeight)
     bottom()
     const watcher = new ResizeObserver(bottom)
     watcher.observe(el.firstChild)
+    watcher.observe(el)
     return () => watcher.disconnect()
   }, [s.entries])
   return (
@@ -166,13 +172,11 @@ export default function TerminalApp(s) {
         </div>
       </div>
       <div className="quick flex items-center">
-        {['help', 'projects', 'neofetch', 'visualize', s.floating ? 'gravity on' : 'gravity off'].map(
-          (c) => (
-            <button key={c} onClick={() => s.run(c)}>
-              {c}
-            </button>
-          ),
-        )}
+        {shortcuts.map((c) => (
+          <button key={c} onClick={() => s.run(c)}>
+            {c}
+          </button>
+        ))}
       </div>
     </>
   )

@@ -120,10 +120,12 @@ export const screen = new T.Vector3(
   0.206 + 2.02 * Math.cos(tilt) - 0.065 * Math.sin(tilt),
   -1.04 + 2.02 * Math.sin(tilt) + 0.065 * Math.cos(tilt),
 )
-export default function MacBook({ state }) {
+export default function MacBook({ state, panelHeight }) {
+  const lidHeight = panelHeight + 0.2275
+  const pixels = state.mobile ? 420 : 1120
   const base = useSlab(6.36, 4.12, 0.154, 0.22, 0.026),
-    lid = useSlab(6.36, 4.04, 0.095, 0.16, 0.015)
-  const trim = useSlab(6.33, 4.01, 0.026, 0.16, 0.005),
+    lid = useSlab(6.36, lidHeight, 0.095, 0.16, 0.015)
+  const trim = useSlab(6.33, lidHeight - 0.03, 0.026, 0.16, 0.005),
     track = useSlab(2.52, 1.43, 0.013, 0.091, 0.003)
   const lip = useSlab(1.04, 0.058, 0.018, 0.027, 0.003)
   const grille = useMemo(
@@ -177,22 +179,22 @@ export default function MacBook({ state }) {
         </mesh>
       </group>
       <group position={[0, 0.206, -1.04]} rotation-x={tilt}>
-        <mesh geometry={lid} position={[0, 2.02, 0]}>
+        <mesh geometry={lid} position={[0, lidHeight / 2, 0]}>
           <meshStandardMaterial color="#a7a7b5" metalness={0.76} roughness={0.26} />
         </mesh>
-        <mesh ref={panel} geometry={trim} position={[0, 2.02, 0.047]}>
+        <mesh ref={panel} geometry={trim} position={[0, lidHeight / 2, 0.047]}>
           <meshBasicMaterial color="#06060a" />
         </mesh>
         <Html
           transform
-          position={[0, 2.02, 0.065]}
-          distanceFactor={(6.1 * 400) / 1120}
+          position={[0, lidHeight / 2, 0.065]}
+          distanceFactor={(6.1 * 400) / pixels}
           occlude={[panel]}
           zIndexRange={[50, 1]}
         >
-          <Desktop {...state} />
+          <Desktop {...state} displaySize={{ width: pixels, height: (pixels * panelHeight) / 6.1 }} />
         </Html>
-        <mesh position={[0, 3.985, 0.063]}>
+        <mesh position={[0, lidHeight - 0.055, 0.063]}>
           <circleGeometry args={[0.024, 16]} />
           <meshBasicMaterial color="#343246" />
         </mesh>

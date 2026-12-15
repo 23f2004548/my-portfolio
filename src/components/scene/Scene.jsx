@@ -10,7 +10,7 @@ import HoloProjector from './HoloProjector'
 import Studio from './Studio'
 import { themes } from '../../portfolioData'
 
-function Rig({ focus, mobile, projecting }) {
+function Rig({ focus, mobile, projecting, panelHeight }) {
   const { camera, size } = useThree()
   const controls = useRef(),
     first = useRef(true)
@@ -22,11 +22,13 @@ function Rig({ focus, mobile, projecting }) {
       ? Math.min(size.height * 0.933 * 1.6, size.width - 116)
       : Math.min(size.width * 0.946, (size.height - 76) * 1.6)
     const focusHeight = (6.1 * size.height) / Math.max(screenWidth, 1)
-    const compact = mobile && aspect < 1
+    const compact = mobile && aspect < 1 && !projecting
     // Raise the camera during a projection so the display clears the floating graph.
-    const deskHeight = Math.max(projecting ? 7.6 : 6.38, (compact ? 7.78 : 10.95) / aspect)
+    const deskHeight = compact
+      ? Math.max(6.36 / aspect, panelHeight + 3.2)
+      : Math.max(projecting ? 7.6 : 6.38, (mobile ? 8 : 10.95) / aspect)
     const dist = (focus ? focusHeight : deskHeight) / (2 * Math.tan((Math.PI * camera.fov) / 360))
-    const target = focus ? screen.clone() : new T.Vector3(0, compact ? 1.62 : 1.5, 0)
+    const target = focus ? screen.clone() : new T.Vector3(0, compact ? panelHeight * 0.35 : 1.5, 0)
     if (focus && !sideControls) {
       const down = Math.max(0, 57 - (size.height - screenWidth / 1.6) / 2)
       target.addScaledVector(
@@ -36,10 +38,11 @@ function Rig({ focus, mobile, projecting }) {
     }
     const dest = focus
       ? new T.Vector3(0, -Math.sin(tilt), Math.cos(tilt))
-      : new T.Vector3(0.032, projecting ? 0.43 : 0.208, 0.978).normalize()
+      : new T.Vector3(mobile ? 0 : 0.032, projecting ? 0.43 : 0.208, 0.978).normalize()
     dest.multiplyScalar(dist).add(target)
     const cfg = {
-      duration: first.current || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.03,
+      duration:
+        first.current || mobile || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.03,
       ease: 'power3.inOut',
     }
     const orbit = controls.current
@@ -61,7 +64,7 @@ function Rig({ focus, mobile, projecting }) {
       .to(camera.position, { x: dest.x, y: dest.y, z: dest.z, ...cfg }, 0)
     first.current = false
     return () => timeline.kill()
-  }, [size.width, size.height, focus, mobile, projecting, camera])
+  }, [size.width, size.height, focus, mobile, projecting, camera, panelHeight])
   return (
     <OrbitControls
       ref={controls}
@@ -77,23 +80,34 @@ function Rig({ focus, mobile, projecting }) {
     />
   )
 }
+function Laptop({ state, holo }) {
+  const { width, height } = useThree((s) => s.size)
+  // Size the physical lid and the HTML display together, keeping the hinge fixed.
+  const portrait = state.mobile && height > width && !holo
+  const panelHeight = portrait ? T.MathUtils.clamp((3.25 * height) / width, 3.8125, 6.5) : 3.8125
+  return (
+    <>
+      <Rig focus={state.focus} mobile={state.mobile} projecting={!!holo} panelHeight={panelHeight} />
+      <MacBook state={state} panelHeight={panelHeight} />
+    </>
+  )
+}
 export default function Scene({ state, holo }) {
   const tint = state.theme === 'cyber' ? state.project?.color || '#9774ff' : themes[state.theme]
   return (
     <Canvas
       className="studio"
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
-      dpr={[1, 1.65]}
+      dpr={[1, state.mobile ? 1.35 : 1.65]}
       camera={{ fov: 15, near: 0.1, far: 240, position: [0.78, 6.55, 23.7] }}
       onCreated={({ gl }) => gl.setClearColor('#0d0a19')}
     >
-      <Rig focus={state.focus} mobile={state.mobile} projecting={!!holo} />
+      <Laptop state={state} holo={holo} />
       <Studio />
       <hemisphereLight args={['#dddfff', '#392544', holo ? 0.14 : 0.82]} />
       <directionalLight position={[2, 6, 4]} intensity={holo ? 0.1 : 1.05} color="#d8dcff" />
       <pointLight position={[0, 2, -0.35]} color="#9675ff" intensity={holo ? 2 : 10} distance={6} />
       <pointLight position={[2.7, 3, -3]} color="#7259ff" intensity={holo ? 2 : 21} distance={9} />
-      <MacBook state={state} />
       <DeskProps state={state} tint={tint} dim={!!holo} />
       <TesseractTotem
         color={tint}

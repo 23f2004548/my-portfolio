@@ -1,4 +1,5 @@
 import { Component, useState, useEffect, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import {
   Maximize,
   Volume2,
@@ -10,6 +11,7 @@ import {
   Linkedin,
   Mail,
   Terminal,
+  FolderOpen,
   Minimize,
   X,
 } from 'lucide-react'
@@ -47,11 +49,13 @@ const choices = [
   'theme',
   'gravity',
 ]
+const phone = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 540px)')
 export default function App() {
   const [app, show] = useState('Terminal'),
     [focus, setFocus] = useState(false),
     [flat, setFlat] = useState(false)
-  const [mobile, setMobile] = useState(matchMedia('(max-width:767px)').matches)
+  const [mobile, setMobile] = useState(phone.matches)
+  const viewport = useRef(null)
   const [muted, mute] = useState(true),
     [theme, setTheme] = useState('cyber'),
     [floating, float] = useState(false)
@@ -74,6 +78,11 @@ export default function App() {
     if (name === 'Finder') setLab(!!p?.lab)
     show(name)
     zoom()
+  }
+  function typeCommand() {
+    // Focus in the tap event so mobile browsers can open the software keyboard.
+    flushSync(() => open('Terminal'))
+    input.current?.focus({ preventScroll: true })
   }
   function run(raw) {
     const command = raw.trim()
@@ -193,11 +202,31 @@ export default function App() {
     }
   }
   useEffect(() => {
-    const mq = matchMedia('(max-width:767px)'),
-      resize = () => setMobile(mq.matches)
-    mq.addEventListener('change', resize)
-    return () => mq.removeEventListener('change', resize)
+    const resize = () => setMobile(phone.matches)
+    phone.addEventListener('change', resize)
+    return () => phone.removeEventListener('change', resize)
   }, [])
+  const full = flat || (mobile && focus)
+  useEffect(() => {
+    const area = window.visualViewport
+    if (!mobile || !full || !area) return
+    const root = viewport.current
+    function fit() {
+      if (area.scale !== 1) return
+      root.style.height = area.height + 'px'
+      root.style.top = area.offsetTop + 'px'
+      root.classList.toggle('typing', innerHeight - area.height > 110)
+    }
+    fit()
+    area.addEventListener('resize', fit)
+    area.addEventListener('scroll', fit)
+    return () => {
+      area.removeEventListener('resize', fit)
+      area.removeEventListener('scroll', fit)
+      root.style.height = root.style.top = ''
+      root.classList.remove('typing')
+    }
+  }, [mobile, full])
   useEffect(() => {
     if (reading || !(focus || flat) || mobile) return
     const focusInput = () => input.current?.focus({ preventScroll: true })
@@ -237,12 +266,12 @@ export default function App() {
     window.addEventListener('keydown', listen)
     return () => window.removeEventListener('keydown', listen)
   })
-  const full = flat || (mobile && focus)
   const state = {
     app,
     flat,
     reading,
     open,
+    typeCommand,
     project,
     lab,
     setLab,
@@ -260,9 +289,13 @@ export default function App() {
   }
   return (
     <main
+      ref={viewport}
       style={{ '--accent': themes[theme] }}
       className={
-        'fixed inset-0 overflow-hidden text-white ' + (focus ? 'focused ' : '') + (full ? 'full' : '')
+        'fixed inset-0 overflow-hidden text-white ' +
+        (mobile ? 'phone ' : '') +
+        (focus ? 'focused ' : '') +
+        (full ? 'full' : '')
       }
     >
       {!full && (
@@ -306,16 +339,6 @@ export default function App() {
           )}
         </div>
       </header>
-      {mobile && !full && (
-        <div className="mobileIntro">
-          <h1>
-            Satyam Kumar<span>.</span>
-          </h1>
-          <p>
-            Data Analyst <span>✦</span> AI Automation
-          </p>
-        </div>
-      )}
       {!focus && !flat && (
         <footer className="hud flex items-center justify-between">
           <div className="gestures flex items-center">
@@ -331,10 +354,15 @@ export default function App() {
               <X />
             </button>
           ) : (
-            <button className="enter" onClick={() => open('Terminal')}>
+            <button className="enter" onClick={mobile ? typeCommand : () => open('Terminal')}>
               <Terminal className="promptIcon" />
               Open terminal
               <ArrowUpRight />
+            </button>
+          )}
+          {mobile && !holo && (
+            <button className="browse" onClick={() => open('Finder')}>
+              <FolderOpen /> Projects
             </button>
           )}
           <nav className="flex items-center">
