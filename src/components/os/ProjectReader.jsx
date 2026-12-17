@@ -18,6 +18,7 @@ import { stories } from '../../stories'
 import { Command } from './TerminalApp'
 import './reader.css'
 import { CodeMark, PdfMark } from './Viewers'
+import BdmReport from './BdmReport'
 
 const films = JSON.parse(document.getElementById('film-data')?.textContent || '{}')
 const asset = (name) => films[name] || './films/' + name
@@ -143,6 +144,8 @@ export default function ProjectReader(s) {
   const [panel, setPanel] = useState('')
   const [copied, setCopied] = useState(false)
   const link = useRef()
+  const report = useRef()
+  const bdm = p.slug === 'restaurant-analytics'
   async function copyLink() {
     link.current.select()
     try {
@@ -176,6 +179,7 @@ export default function ProjectReader(s) {
   }
   useEffect(() => {
     function keys(e) {
+      if (e.target.closest?.('.bd-report') && e.key !== 'Escape') return
       if (e.altKey || e.ctrlKey || e.metaKey) return
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -197,8 +201,11 @@ export default function ProjectReader(s) {
     return () => window.removeEventListener('keydown', keys)
   })
   function jump(i) {
+    const target = report.current && i === -1 ? report.current : scroll.current.querySelectorAll('article section')[i]
+    scrollToTarget(target)
+  }
+  function scrollToTarget(target) {
     const el = scroll.current
-    const target = el.querySelectorAll('article section')[i]
     el.scrollTo({
       top:
         el.scrollTop +
@@ -262,6 +269,7 @@ export default function ProjectReader(s) {
               <div className="story-meta">
                 <Clock3 size={15} />
                 {minutes} min read
+                {bdm && <button className="launch-app" onClick={() => jump(-1)}>Explore 14 figures</button>}
                 {!p.lab &&
                   (p.slug === 'restaurant-analytics' ? (
                     <button className="launch-app" onClick={() => s.view('pdf', 'bdm')}>
@@ -295,6 +303,7 @@ export default function ProjectReader(s) {
             />
           </div>
         </div>
+        {bdm && <BdmReport anchor={report} />}
         <div className="story-layout story-body">
           <aside>
             <div className="eyebrow">In this article</div>

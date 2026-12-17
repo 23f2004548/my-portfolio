@@ -30,12 +30,12 @@ export const stories = {
   'restaurant-analytics': {
     category: 'Business analytics',
     intro:
-      'A restaurant had a busy dinner service, a quiet lunch shift and too much of one perishable ingredient. I used more than 700 orders to decide what to test first.',
+      'How could Handi Masters bring in more lunch orders and keep dinner moving? I examined three months of sales, menu margins and October inventory at this seven-table restaurant in Varanasi.',
     sections: [
       [
         'Finding the hours that mattered',
         'A daily sales total can hide a very uneven day. For my business data management capstone, I studied orders representing ₹4.74 lakh in sales. I wanted to understand when the kitchen was busy, what it was buying and which dishes customers ordered together.',
-        'I grouped orders by hour and day with Python, Pandas and NumPy. The clearest pattern was a three-hour window. Between 6 pm and 9 pm, the restaurant received 78% of its footfall. Adding another dinner promotion would put more pressure on the busiest part of the day.',
+        'I grouped orders by hour and weekday. Sales reached ₹93,611 in the 7 pm hour and ₹91,234 in the 8 pm hour. Adding another dinner promotion would put more pressure on the busiest part of the day.',
       ],
       [
         'A lunch offer with a testable goal',
@@ -49,7 +49,7 @@ export const stories = {
       ],
       [
         'What the baskets suggested',
-        'I paired menu engineering with basket analysis. Fewer than one in five orders included a starter. That made a targeted pairing with a main dish a practical experiment.',
+        'I paired menu engineering with basket analysis. Among 207 Handi orders, 19.8% included a starter. Offering a quick starter while customers wait for the main dish would be a practical experiment.',
         'I would compare the share of orders with a starter, average order value and contribution margin. The lunch menu, stock limits and meal bundles were recommendations from the analysis. Their impact would need to be measured in a live trial.',
       ],
     ],
