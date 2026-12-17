@@ -11,6 +11,7 @@ import {
   Linkedin,
   Twitter,
   UserRound,
+  Users,
 } from 'lucide-react'
 import AppWindow from './AppWindow'
 import Social from './Social'
@@ -19,6 +20,43 @@ import ProjectReader from './ProjectReader'
 import TerminalApp from './TerminalApp'
 import { CodeMark, PdfMark, Viewer } from './Viewers'
 import { profile, themes } from '../../portfolioData'
+let firstVisit
+async function visitorCount(record = false) {
+  const response = await fetch('/api/visitors', record
+    ? { method: 'POST', headers: { 'X-Portfolio-Visit': '1' } }
+    : {})
+  if (!response.ok) throw new Error('Counter unavailable')
+  const { count } = await response.json()
+  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid count')
+  return count
+}
+
+function VisitorTotal() {
+  const [count, setCount] = useState(null)
+  useEffect(() => {
+    if (location.hostname !== 'satyam-kumar-3d-portfolio.vercel.app') return
+    let active = true
+    function update(value) {
+      if (active) setCount(previous => Math.max(previous ?? 0, value))
+    }
+    const visit = () => visitorCount(navigator.cookieEnabled)
+    firstVisit ??= (navigator.locks ? navigator.locks.request('portfolio-visit', visit) : visit())
+      .catch(() => visitorCount())
+    firstVisit.then(update).catch(() => { firstVisit = null })
+    const timer = setInterval(() => {
+      if (!document.hidden) visitorCount().then(update).catch(() => {})
+    }, 60000)
+    return () => { active = false; clearInterval(timer) }
+  }, [])
+  if (count === null) return null
+  return (
+    <div className="visitor-total" title="Total since counter launch · one per browser cookie">
+      <Users aria-hidden="true" />
+      <b>{count.toLocaleString('en-IN')}</b> {count === 1 ? 'visitor' : 'visitors'}
+    </div>
+  )
+}
+
 function Clock() {
   const [time, tick] = useState(new Date())
   useEffect(() => {
@@ -101,24 +139,25 @@ export default function Desktop(s) {
         if (!s.focus) s.zoom()
       }}
     >
+      <div className="menubar flex items-center">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.3 1c0 2.8-2.3 5-4.9 5.1C12.2 3.5 14.6 1.2 17.3 1ZM20 8c-2.8-3.4-5.7-.9-8-.9-2.6 0-4.9-2.1-7.7.6-4.8 4.6 1 15.2 4.4 15.2 1.4 0 2.2-.9 3.9-.9s2.4.9 3.9.9c1.9-.1 3.8-3.4 4.6-5.5-3.5-1.3-4.9-6.4-1.1-9.4Z" />
+        </svg>
+        <b>{app === 'Desktop' ? 'Finder' : app}</b>
+        <span className="os-version">AI-OS v4.2</span>
+        <div className="spacer flex-1" />
+        <VisitorTotal />
+        <BatteryFull />
+        <Wifi />
+        <Search />
+        <SlidersHorizontal />
+        <Clock />
+      </div>
       <div
         className="workspace"
         style={{ visibility: s.reading ? 'hidden' : undefined }}
         inert={s.reading}
       >
-        <div className="menubar flex items-center">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.3 1c0 2.8-2.3 5-4.9 5.1C12.2 3.5 14.6 1.2 17.3 1ZM20 8c-2.8-3.4-5.7-.9-8-.9-2.6 0-4.9-2.1-7.7.6-4.8 4.6 1 15.2 4.4 15.2 1.4 0 2.2-.9 3.9-.9s2.4.9 3.9.9c1.9-.1 3.8-3.4 4.6-5.5-3.5-1.3-4.9-6.4-1.1-9.4Z" />
-          </svg>
-          <b>{app === 'Desktop' ? 'Finder' : app}</b>
-          <span>AI-OS v4.2</span>
-          <div className="spacer flex-1" />
-          <BatteryFull />
-          <Wifi />
-          <Search />
-          <SlidersHorizontal />
-          <Clock />
-        </div>
 
         <div className="desk-area" ref={area}>
           {size &&

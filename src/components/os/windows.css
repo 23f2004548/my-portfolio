@@ -232,7 +232,7 @@
     0 5px 12px #18102e77;
 }
 .phone .desk-area {
-  inset: 33px 0 72px;
+  inset: var(--menu-height) 0 72px;
 }
 .phone .os .managed .titlebar {
   padding: 0 48px 0 94px;
@@ -297,7 +297,7 @@
   bottom: -10px;
 }
 .phone.typing .desk-area {
-  inset: 0;
+  inset: var(--menu-height) 0 0;
 }
 .phone.typing .os .managed.active {
   inset: 0 !important;
@@ -306,12 +306,6 @@
 }
 .phone.typing .sizer {
   display: none;
-}
-@media (orientation: landscape) {
-  .phone .standalone .desk-area {
-    top: 0;
-    bottom: 72px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .os .managed,
@@ -437,7 +431,6 @@
     font-size: clamp(17px, 5.8cqw, 28px);
     margin: 0;
   }
-  .phone:not(.full) .managed .visitor-total { font-size: 12px; margin: 0; }
   .phone:not(.full) .managed .command { margin-top: 2px; }
 }
 .phone .os .managed .status-line {

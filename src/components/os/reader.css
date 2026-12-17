@@ -3,9 +3,9 @@
 }
 .story-reader {
   position: absolute;
-  inset: 0;
+  inset: var(--menu-height) 0 0;
   width: 100%;
-  height: 100%;
+  height: auto;
   max-width: none;
   max-height: none;
   overflow: hidden;

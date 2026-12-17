@@ -157,6 +157,7 @@ nav a:hover {
   }
 }
 .os {
+  --menu-height: 43px;
   position: relative;
   width: 1120px;
   height: 700px;
@@ -176,7 +177,8 @@ nav a:hover {
   --lilac: var(--accent);
 }
 .menubar {
-  height: 43px;
+  height: var(--menu-height);
+  white-space: nowrap;
   padding: 0 23px;
   gap: 20px;
   background: #100f2b80;
@@ -278,11 +280,22 @@ pre {
   letter-spacing: -0.65px;
 }
 .visitor-total {
-  margin-top: 0.55em;
-  font: 500 clamp(13px, 2.2cqw, 20px)/1.4 var(--mono);
-  color: #d4d2e7;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-variant-numeric: tabular-nums;
 }
-.visitor-total b { color: var(--green); font-variant-numeric: tabular-nums; }
+.menubar .visitor-total b { color: var(--green); }
+.menubar .visitor-total svg { width: 1.1em; height: 1.1em; }
+@container (max-width: 740px) {
+  .menubar .os-version, .menubar > svg:nth-of-type(n+4) { display: none; }
+}
+@container (max-width: 390px) {
+  .menubar > svg:nth-of-type(n+2) { display: none; }
+}
+@container (max-width: 325px) {
+  .menubar > b { display: none; }
+}
 .role span {
   font-size: 21px;
   vertical-align: 3px;
@@ -670,13 +683,13 @@ input:not(:placeholder-shown) + .caret {
   border-radius: 16px;
 }
 .phone .os {
+  --menu-height: 30px;
   -webkit-text-size-adjust: 100%;
 }
 .phone .os:not(.standalone) {
   border-radius: 10px;
 }
 .phone .menubar {
-  height: 33px;
   font-size: 12px;
   gap: 8px;
   padding: 0 12px;
@@ -818,7 +831,7 @@ input:not(:placeholder-shown) + .caret {
 
 /* Leave room for the keyboard and keep typing at the bottom of the window. */
 .phone.typing header,
-.phone.typing :is(.dock, .menubar, .quick) {
+.phone.typing :is(.dock, .quick) {
   display: none;
 }
 .phone.typing .os.standalone {
@@ -834,9 +847,6 @@ input:not(:placeholder-shown) + .caret {
   padding-block: 8px;
 }
 @container (max-height: 490px) {
-  .phone .menubar {
-    height: 28px;
-  }
   .phone .window {
     inset: 35px 10px 74px;
   }
@@ -885,7 +895,6 @@ input:not(:placeholder-shown) + .caret {
   }
 }
 @container (max-height: 320px) {
-  .phone .menubar,
   .phone .quick,
   .phone .identity {
     display: none;
@@ -947,9 +956,6 @@ input:not(:placeholder-shown) + .caret {
   }
   .phone footer button {
     height: 42px;
-  }
-  .phone .standalone .menubar {
-    display: none;
   }
   .phone .standalone .window {
     top: 0;

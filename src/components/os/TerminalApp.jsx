@@ -79,42 +79,6 @@ export function Command({ input, run, value, onKey }) {
     </form>
   )
 }
-let firstVisit
-async function visitorCount(record = false) {
-  const response = await fetch('/api/visitors', record
-    ? { method: 'POST', headers: { 'X-Portfolio-Visit': '1' } }
-    : {})
-  if (!response.ok) throw new Error('Counter unavailable')
-  const { count } = await response.json()
-  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid count')
-  return count
-}
-
-function VisitorTotal() {
-  const [count, setCount] = useState(null)
-  useEffect(() => {
-    if (location.hostname !== 'satyam-kumar-3d-portfolio.vercel.app') return
-    let active = true
-    function update(value) {
-      if (active) setCount(previous => Math.max(previous ?? 0, value))
-    }
-    const visit = () => visitorCount(navigator.cookieEnabled)
-    firstVisit ??= (navigator.locks ? navigator.locks.request('portfolio-visit', visit) : visit())
-      .catch(() => visitorCount())
-    firstVisit.then(update).catch(() => { firstVisit = null })
-    const timer = setInterval(() => {
-      if (!document.hidden) visitorCount().then(update).catch(() => {})
-    }, 60000)
-    return () => { active = false; clearInterval(timer) }
-  }, [])
-  if (count === null) return null
-  return (
-    <div className="visitor-total" title="Total since counter launch · one per browser cookie">
-      <b>{count.toLocaleString('en-IN')}</b> portfolio {count === 1 ? 'visitor' : 'visitors'}
-    </div>
-  )
-}
-
 function Output({ entry: e, run }) {
   if (e.kind === 'intro')
     return (
@@ -128,7 +92,6 @@ function Output({ entry: e, run }) {
         <div className="role">
           Data Analyst <span>✦</span> AI Automation
         </div>
-        <VisitorTotal />
         <div className="tip">
           Type <button onClick={() => run('help')}>help</button> to explore or{' '}
           <button onClick={() => run('projects')}>projects</button> to see my work.
