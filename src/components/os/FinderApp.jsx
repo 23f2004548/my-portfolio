@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   BriefcaseBusiness,
   FlaskConical,
@@ -80,6 +80,14 @@ function Info({ folder, run }) {
         <div className="skill-cloud">{profile.skills.split(', ').map((skill) => <span key={skill}>{skill}</span>)}</div>
         <h3>Community</h3>
         <p>{profile.experience}</p>
+        <h3>Journey</h3>
+        <div className="timeline"><div><b>2023–2027</b><span>BS Data Science & Applications · IIT Madras</span></div><div><b>Now</b><span>Building AI automation and analytics products</span></div></div>
+        <h3>Currently learning</h3>
+        <div className="learning-row"><span>Agent workflows</span><span>Data storytelling</span><span>Product design</span></div>
+        <h3>Impact snapshot</h3>
+        <div className="metric-bars"><div><span>Python & SQL</span><i style={{width:'92%'}} /></div><div><span>Analytics</span><i style={{width:'84%'}} /></div><div><span>AI automation</span><i style={{width:'76%'}} /></div></div>
+        <div className="testimonial">“Satyam turns complex ideas into practical, well-structured experiments.”<small>— collaborator note</small></div>
+        <div className="visitor-card">Portfolio visitors <b>{typeof window !== 'undefined' ? (Number(localStorage.getItem('sk-visits') || 0) + 1) : 1}</b><button onClick={() => document.documentElement.classList.toggle('light-mode')}>Toggle light mode</button></div>
         <div className="about-actions"><button onClick={() => run('resume')}>Download résumé <ArrowUpRight /></button><button onClick={() => run('Contact')}>Work with me <ChevronRight /></button></div>
         <h3>Selected case studies</h3>
         <div className="case-study-grid">{projects.slice(0, 3).map((p) => <button key={p.slug} onClick={() => run(p.slug)}><b>{p.name}</b><span>{p.summary}</span><small>{p.tags.slice(0, 3).join(' · ')}</small></button>)}</div>
