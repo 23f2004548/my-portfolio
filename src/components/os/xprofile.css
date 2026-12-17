@@ -1,0 +1,293 @@
+.x-app {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  color: #e7e9ea;
+  font:
+    15px/1.38 'Inter Variable',
+    sans-serif;
+  --secondary: #8d98a3;
+  --rule: #2f3336;
+  --sky: #1d9bf0;
+}
+.x-scroll {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #50565a #000;
+}
+.x-app svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.x-bar,
+.x-actions,
+.x-top,
+.x-top a,
+.x-stats,
+.x-joined,
+.x-feed-title,
+.x-actions :is(button, span, a) {
+  display: flex;
+  align-items: center;
+}
+.x-bar {
+  height: 49px;
+  position: sticky;
+  top: 0;
+  background: #000e;
+  backdrop-filter: blur(12px);
+  z-index: 1;
+  padding: 0 13px;
+  gap: 15px;
+  line-height: 1.2;
+}
+.x-bar b {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.x-bar > svg {
+  width: 23px;
+  height: 23px;
+}
+.x-bar small {
+  display: block;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.x-bar button,
+.x-lightbox button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 37px;
+  height: 37px;
+  flex: none;
+}
+.x-bar button:hover,
+.x-lightbox button:hover {
+  background: #fff2;
+}
+.x-bar button:last-child {
+  margin-left: auto;
+}
+.x-bar input {
+  flex: 1;
+  min-width: 0;
+  outline: 1px solid var(--sky);
+  border-radius: 24px;
+  padding: 6px 13px;
+  font-size: 16px;
+}
+.x-cover {
+  display: block;
+  width: 100%;
+  height: clamp(96px, 22cqw, 155px);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.x-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+}
+.x-info {
+  padding: 0 18px 9px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.x-top {
+  justify-content: space-between;
+  min-height: 51px;
+}
+.x-top button {
+  margin-top: calc(-1 * clamp(35px, 8cqw, 55px));
+  cursor: zoom-in;
+}
+.x-photo {
+  width: clamp(76px, 16cqw, 106px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 4px solid #000;
+  border-radius: 50%;
+}
+.x-top a {
+  background: white;
+  font-size: 14px;
+  font-weight: 680;
+  color: #080808;
+  gap: 5px;
+  border-radius: 24px;
+  padding: 8px 15px;
+}
+.x-top a:hover {
+  background: #dfe4e7;
+}
+.x-top a svg {
+  width: 16px;
+}
+.x-app h2 {
+  font-size: 21px;
+  line-height: 1.18;
+  letter-spacing: -0.55px;
+  font-weight: 760;
+}
+.x-app h2,
+.x-app b,
+.x-info p {
+  color: #f3f5f6;
+}
+.x-joined {
+  margin: 8px 0 6px;
+  gap: 5px;
+}
+.x-joined svg {
+  width: 16px;
+}
+.x-stats {
+  gap: 18px;
+}
+.x-feed-title {
+  padding: 0 18px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+}
+.x-feed-title b {
+  padding: 9px 6px;
+  position: relative;
+}
+.x-feed-title b:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: 5px;
+  background: var(--sky);
+}
+.x-feed-title span {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.x-post {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px;
+  padding: 13px 17px 5px;
+  border-bottom: 1px solid var(--rule);
+}
+.x-thumb {
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.x-author {
+  color: var(--secondary);
+  font-size: 14px;
+}
+.x-author b {
+  font-weight: 680;
+}
+.x-post p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+.x-post p span {
+  color: var(--sky);
+}
+.x-quote {
+  padding: 10px 13px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  margin: 11px 0 4px;
+}
+.x-actions {
+  gap: 22px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.x-actions :is(a, button, span) {
+  gap: 5px;
+  min-height: 36px;
+}
+.x-actions button {
+  margin-left: auto;
+  width: 34px;
+  justify-content: center;
+}
+.x-actions :is(a, button):hover {
+  color: var(--sky);
+}
+.x-actions svg {
+  width: 16px;
+}
+.x-empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--secondary);
+}
+.x-lightbox {
+  position: absolute;
+  inset: 0;
+  background: #000f;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  cursor: zoom-out;
+}
+.x-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.x-lightbox button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #2229;
+}
+@container (max-width:440px) {
+  .x-app {
+    font-size: 14px;
+  }
+  .x-info,
+  .x-bar,
+  .x-feed-title {
+    padding-inline: 13px;
+  }
+  .x-post {
+    grid-template-columns: 34px minmax(0, 1fr);
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .x-author {
+    font-size: 13px;
+  }
+  .x-actions {
+    gap: 10px;
+  }
+  .x-actions :is(button, a) {
+    min-height: 40px;
+  }
+  .x-quote {
+    padding: 8px 10px;
+  }
+}
+@container (max-width:330px) {
+  .x-actions {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .x-post {
+    padding-inline: 8px;
+  }
+  .x-actions svg {
+    width: 14px;
+  }
+}

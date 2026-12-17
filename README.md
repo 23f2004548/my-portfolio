@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Satyam Kumar’s interactive portfolio
 
-## Getting Started
+Use Node.js 22.12+ or Node.js 24. Open a terminal in this folder and run
 
-First, run the development server:
-
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the local URL printed by Vite. For a production build, run `npm run build` and serve the contents of `dist/` on a static host. Run `npm run preview` to inspect that build locally. Run `npm run standalone` to build a single HTML file that can be opened directly in a browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Explore
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Click the screen or choose **Open terminal**. Type `project` or `projects` and press Enter to open Finder. Use the dock to switch apps.
+- Type `ls` for clickable names, `open linuxmaster` for a case study, and `back` to return. Use `lab` to see the four AI concept studies.
+- Try `help`, `neofetch`, `about`, `contact`, `open resume`, `ask "What is your experience?"`, or `clear`.
+- Use Tab to complete a command or project name. Use ↑ and ↓ to revisit commands.
+- Try `theme amber`, `theme matrix`, `theme cyber`, `gravity off`, `gravity on` and `visualize retail-ai`. Press Escape to leave screen focus or end a projection.
+- Drag the desk to orbit and scroll to zoom. The physical keycards open the résumé and project gallery. Audio starts muted.
+- Below 768 pixels wide, **Full screen** switches to a touch-friendly desktop. If WebGL is unavailable, the app provides a desktop fallback.
 
-## Learn More
+## Project reader
 
-To learn more about Next.js, take a look at the following resources:
+Click a project, use an item in the résumé, or enter `open retail-ai` to read the article inside the MacBook display. Video expansion stays in the display. Escape restores the video or closes a panel before returning to the gallery. The workflow button shows project stages, and project URLs can be copied inside the reader. The terminal button opens a command line inside the reader. Each video runs for 20 seconds and contains on-screen text without narration. The trekking walkthrough uses cropped dashboard frames from the local demonstration. The remaining videos are illustrated explanations.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Edit articles in `src/stories.js`. To replace a video and its cover, save matching WebM and JPEG files under `public/films/` using the same slug. The standalone build includes these assets for offline playback.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Edit the content
 
-## Deploy on Vercel
+Project descriptions, links, contact data and the simulated local Q&A live in `src/portfolioData.js`. The introductory terminal and résumé summary are in `src/components/os/`. The **AI Lab** entries are illustrative concepts, separate from the four résumé projects.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The downloadable résumé is stored at `public/Satyam-Kumar-Resume.pdf`. Rebuild the standalone file after changes.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Three.js geometry, materials, textures and audio are generated locally. No credentials, external model service or backend are required. Outbound links need internet access. The terminal recognizes only portfolio commands and does not execute shell code.

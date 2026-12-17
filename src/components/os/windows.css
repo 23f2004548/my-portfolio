@@ -1,0 +1,449 @@
+.desk-area {
+  position: absolute;
+  inset: 44px 2px 110px;
+  isolation: isolate;
+}
+.os .managed {
+  container-type: size;
+  border-radius: 15px;
+  background: #242429;
+  box-shadow:
+    0 14px 38px #0007,
+    0 0 0 1px #12111a66;
+  transition:
+    transform 0.23s cubic-bezier(0.25, 0.7, 0.25, 1),
+    opacity 0.18s,
+    visibility 0s;
+}
+.os .managed.active {
+  box-shadow:
+    0 20px 44px #0009,
+    0 0 0 1px #1117;
+  border-color: #ffffff54;
+}
+.os .managed.minimized {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(var(--dock-x), var(--dock-y)) scale(0.055);
+  opacity: 0;
+  transition:
+    transform 0.26s cubic-bezier(0.35, 0.02, 0.72, 0.97),
+    opacity 0.1s 0.16s,
+    visibility 0s 0.26s;
+}
+.os .managed[data-window='Terminal'] {
+  background: linear-gradient(120deg, #10101cfb, #111023f7);
+}
+.managed .titlebar {
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(#393941, #303037);
+  border-bottom: 1px solid #141418;
+  color: #e8e9f1;
+  font:
+    560 16px 'Inter Variable',
+    sans-serif;
+  height: 42px;
+}
+.managed[data-window='Terminal'] .titlebar {
+  background: #ffffff0e;
+  font: 17px var(--mono);
+  height: 49px;
+}
+.managed:not(.active) .titlebar {
+  filter: brightness(0.82);
+}
+.managed .titlebar:active {
+  cursor: grabbing;
+}
+.managed .titlebar .caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.caption svg {
+  width: 21px;
+  height: 21px;
+}
+.managed .lights {
+  left: 14px;
+  gap: 9px;
+}
+.managed .lights button {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  color: #3e230fee;
+}
+.lights svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+  opacity: 0;
+}
+.lights:hover svg,
+.lights button:focus-visible svg {
+  opacity: 1;
+}
+.window-back {
+  position: absolute;
+  right: 52px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 5px;
+  border-radius: 6px;
+}
+.window-back svg {
+  width: 18px;
+}
+.window-back:hover {
+  background: #fff2;
+}
+.window-close {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 8px;
+  background: #ffffff12;
+  color: #eeeef5;
+  touch-action: none;
+}
+.window-close svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.2;
+}
+.window-close:hover,
+.window-close:focus-visible {
+  background: #cd3d46;
+  color: white;
+}
+.managed .viewer {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+.sizer {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+  user-select: none;
+}
+.edge-w,
+.edge-e {
+  inset: 16px auto 16px 0;
+  width: 6px;
+}
+.edge-e {
+  left: auto;
+  right: 0;
+}
+.edge-n,
+.edge-s {
+  inset: 0 16px auto;
+  height: 5px;
+}
+.edge-s {
+  top: auto;
+  bottom: 0;
+}
+.edge-ne,
+.edge-nw,
+.edge-sw,
+.edge-se {
+  height: 17px;
+  width: 17px;
+}
+.edge-ne {
+  right: 0;
+  top: 0;
+}
+.edge-nw {
+  left: 0;
+  top: 0;
+}
+.edge-sw {
+  left: 0;
+  bottom: 0;
+}
+.edge-se {
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  background: #16151c66;
+  border-radius: 12px 0 0;
+}
+.edge-se svg {
+  position: absolute;
+  bottom: -2px;
+  right: -1px;
+  width: 17px;
+  height: 17px;
+  color: #fffd;
+  transform: rotate(45deg);
+}
+.os .dock {
+  z-index: 4;
+}
+.dock .linkedin {
+  background: linear-gradient(#2397ea, #005fa8);
+}
+.dock .twitter {
+  background: linear-gradient(#3cc4ff, #0780e3);
+}
+.dock :is(.linkedin, .twitter) svg {
+  fill: white;
+  stroke-width: 1.1;
+}
+.os .dock button[data-status]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 9px;
+  background: #fffe;
+  box-shadow: 0 1px 2px #0006;
+}
+.os .dock .term[data-status]::after {
+  bottom: -12px;
+}
+.os .dock button[data-status='minimized']::after {
+  width: 15px;
+  background: #ffcc58;
+}
+.os .dock button[data-status='minimized'] {
+  box-shadow:
+    0 0 0 1.5px #ffd374,
+    0 5px 12px #18102e77;
+}
+.phone .desk-area {
+  inset: var(--menu-height) 0 72px;
+}
+.phone .os .managed .titlebar {
+  padding: 0 48px 0 94px;
+  font-size: 14px;
+  height: 41px;
+}
+.phone .os .managed .titlebar:has(.window-back) {
+  padding-right: 86px;
+}
+.phone .os .managed .window-close {
+  width: 36px;
+  height: 32px;
+  right: 7px;
+}
+.phone .os .managed .window-back {
+  right: 45px;
+  width: 38px;
+  justify-content: center;
+}
+.phone .managed .window-back span {
+  display: none;
+}
+.phone .os .managed .lights {
+  left: 2px;
+  gap: 0;
+}
+.phone .os .managed .lights button {
+  width: 30px;
+  height: 38px;
+  padding: 12px 8px;
+  background-clip: content-box;
+}
+.phone .lights svg {
+  display: none;
+}
+.phone .edge-se {
+  width: 23px;
+  height: 23px;
+}
+.phone .edge-se svg {
+  width: 21px;
+  height: 21px;
+  right: 0;
+  bottom: 0;
+}
+.phone .os .dock {
+  gap: clamp(4px, 1.6cqw, 9px);
+  padding: 6px 7px 10px;
+}
+.phone .os .dock :is(.about, .doc) {
+  display: none;
+}
+.phone .os .dock > *:not(i) {
+  width: min(10.2cqw, 43px);
+  height: min(10.2cqw, 43px);
+}
+.phone .os .dock button[data-status]::after {
+  height: 4px;
+  bottom: -7px;
+}
+.phone .os .dock .term[data-status]::after {
+  bottom: -10px;
+}
+.phone.typing .desk-area {
+  inset: var(--menu-height) 0 0;
+}
+.phone.typing .os .managed.active {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.phone.typing .sizer {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .os .managed,
+  .os .managed.minimized {
+    transition: none;
+  }
+}
+@container (max-width:550px) {
+  .managed .caption {
+    font-size: 14px;
+    max-width: calc(100% - 115px);
+    overflow: hidden;
+  }
+  .managed .window-back span {
+    display: none;
+  }
+  .managed .window-back {
+    right: 48px;
+  }
+  .managed .caption svg {
+    width: 17px;
+    height: 17px;
+  }
+  .managed .launch-grid > :nth-child(n + 13) > span:last-child {
+    font-size: 11px;
+  }
+}
+@container (max-width:360px) {
+  .phone .os .managed .caption {
+    font-size: 12px;
+  }
+  .phone .managed .caption svg {
+    display: none;
+  }
+  .managed .status-line select {
+    max-width: 55%;
+  }
+}
+.phone .os .managed .caption {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+@container (max-height:330px) {
+  .os .managed .titlebar,
+  .phone .os .managed .titlebar {
+    height: 34px;
+  }
+  .managed .terminal {
+    padding-block: 7px;
+  }
+  .managed .quick {
+    display: none;
+  }
+  .managed .explorer:not(.all-icons) aside {
+    display: none;
+  }
+  .managed .pane-toolbar .show-launchers {
+    display: flex;
+  }
+  .managed .all-icons {
+    flex-direction: column;
+  }
+  .managed .all-icons aside {
+    flex: 1;
+  }
+  .managed .all-icons .file-pane {
+    flex: 0 0 44px;
+  }
+  .managed .all-icons .file-pane > :not(.pane-toolbar) {
+    display: none;
+  }
+}
+@container (min-width:550px) and (max-width:850px) {
+  .managed .quick {
+    font-size: 16px;
+    gap: 6px;
+    padding: 10px;
+  }
+  .managed .quick button {
+    padding: 7px;
+  }
+  .managed .intro h1 {
+    font-size: 55px;
+  }
+  .managed .terminal,
+  .managed .command {
+    font-size: 17px;
+  }
+}
+
+.phone .hud nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.hud nav button:hover {
+  color: #c0a4ff;
+  transform: translateY(-3px);
+}
+.phone:not(.full) .os .managed .quick {
+  display: flex;
+  padding: 5px 9px 10px;
+}
+.phone:not(.full) .os .managed .quick button {
+  min-height: 34px;
+}
+.phone:not(.full) .os .managed .terminal {
+  padding-top: 14px;
+}
+@container (max-height: 420px) {
+  .phone:not(.full) .os .managed .terminal { padding: 4px 12px; }
+  .phone:not(.full) .managed .intro {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+  }
+  .phone:not(.full) .managed .intro :is(.identity,.role,.tip) { display: none; }
+  .phone:not(.full) .managed .intro h1 {
+    font-size: clamp(17px, 5.8cqw, 28px);
+    margin: 0;
+  }
+  .phone:not(.full) .managed .command { margin-top: 2px; }
+}
+.phone .os .managed .status-line {
+  padding-right: 23px;
+}
+.phone .os .managed .lights button {
+  touch-action: none;
+}
+@container (max-width:330px) {
+  .managed .status-line select {
+    max-width: 52%;
+  }
+  .managed .status-line {
+    gap: 2px;
+  }
+}
