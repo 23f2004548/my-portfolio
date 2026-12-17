@@ -140,13 +140,17 @@ function VisitorTotal() {
   }, [open])
   if (!stats) return null
   const { count, days } = stats
+  const liveText = online === null ? '— online' : number(online) + ' online'
+  const totalText = count === 1 ? 'visitor' : 'visitors'
   const max = Math.max(1, ...days.map(day => day.visitors ?? 0))
   return (
     <div ref={root} className="visitor-menu">
       <button className="visitor-total" ref={trigger} aria-expanded={open}
+        aria-label={number(count) + ' ' + totalText + ', ' + (online === null ? 'online count unavailable' : liveText)}
         aria-haspopup="dialog" onClick={() => setOpen(!open)} title="Visitor statistics">
         <Users aria-hidden="true" />
-        <b>{number(count)}</b> {count === 1 ? 'visitor' : 'visitors'}
+        <b>{number(count)}</b> <span className="total-label">{totalText}</span>
+        <span className="live-count" data-live={online !== null}>{liveText}</span>
       </button>
       {open && (
         <section className="visitor-panel" role="dialog" aria-label="Visitor statistics">

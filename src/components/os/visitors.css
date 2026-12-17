@@ -44,6 +44,20 @@
   background: currentColor;
 }
 .live-count[data-live=true]::before { background: #4bf59c; box-shadow: 0 0 7px #4bf59c99; }
+.visitor-total .live-count {
+  margin: 0 0 0 .35em;
+  padding: .15em .55em;
+  font-size: .94em;
+  gap: .42em;
+}
+.menubar > b { overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 510px) {
+  .menubar > svg:nth-of-type(n+2) { display: none; }
+}
+@container (max-width: 370px) {
+  .visitor-total .total-label { display: none; }
+  .phone .os .menubar { gap: 5px; padding-inline: 7px; }
+}
 @container (max-width: 340px) {
   .visitor-panel .visit-heading { font-size: 12px; }
   .live-count { font-size: 11px; padding: 3px 5px; margin-right: 4px; }
