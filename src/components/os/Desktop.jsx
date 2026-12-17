@@ -12,6 +12,7 @@ import {
   Twitter,
   UserRound,
   Users,
+  X,
 } from 'lucide-react'
 import AppWindow from './AppWindow'
 import Social from './Social'
@@ -20,39 +21,119 @@ import ProjectReader from './ProjectReader'
 import TerminalApp from './TerminalApp'
 import { CodeMark, PdfMark, Viewer } from './Viewers'
 import { profile, themes } from '../../portfolioData'
-let firstVisit
-async function visitorCount(record = false) {
+import './visitors.css'
+
+let latest
+let pending
+async function loadStats() {
+  const date = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)
+  const record = navigator.cookieEnabled && latest?.days.at(-1).date !== date
   const response = await fetch('/api/visitors', record
     ? { method: 'POST', headers: { 'X-Portfolio-Visit': '1' } }
     : {})
   if (!response.ok) throw new Error('Counter unavailable')
-  const { count } = await response.json()
-  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid count')
-  return count
+  const data = await response.json()
+  if (!Number.isSafeInteger(data.count) || data.days?.length !== 7) throw new Error('Invalid stats')
+  if (!latest || data.count > latest.count ||
+      (data.count === latest.count && (data.days[6].date > latest.days[6].date ||
+       (data.days[6].date === latest.days[6].date && data.days[6].visitors >= latest.days[6].visitors)))) {
+    latest = data
+  }
+  return latest
 }
 
+function refreshStats() {
+  if (!pending) {
+    pending = (navigator.locks ? navigator.locks.request('portfolio-visit', loadStats) : loadStats())
+      .finally(() => { pending = null })
+  }
+  return pending
+}
+
+const number = n => n.toLocaleString('en-IN')
 function VisitorTotal() {
-  const [count, setCount] = useState(null)
+  const [stats, setStats] = useState(latest)
+  const [open, setOpen] = useState(false)
+  const root = useRef(null)
+  const trigger = useRef(null)
   useEffect(() => {
     if (location.hostname !== 'satyam-kumar-3d-portfolio.vercel.app') return
     let active = true
-    function update(value) {
-      if (active) setCount(previous => Math.max(previous ?? 0, value))
+    function refresh() {
+      if (!document.hidden) refreshStats().then(value => {
+        if (active) setStats(value)
+      }).catch(() => {})
     }
-    const visit = () => visitorCount(navigator.cookieEnabled)
-    firstVisit ??= (navigator.locks ? navigator.locks.request('portfolio-visit', visit) : visit())
-      .catch(() => visitorCount())
-    firstVisit.then(update).catch(() => { firstVisit = null })
-    const timer = setInterval(() => {
-      if (!document.hidden) visitorCount().then(update).catch(() => {})
-    }, 60000)
-    return () => { active = false; clearInterval(timer) }
+    refresh()
+    const timer = setInterval(refresh, 60000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      active = false
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [])
-  if (count === null) return null
+  function close() {
+    setOpen(false)
+    trigger.current?.focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    if (!open) return
+    function outside(e) {
+      if (!root.current?.contains(e.target)) setOpen(false)
+    }
+    function escape(e) {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+    }
+    document.addEventListener('pointerdown', outside, true)
+    window.addEventListener('keydown', escape, true)
+    return () => {
+      document.removeEventListener('pointerdown', outside, true)
+      window.removeEventListener('keydown', escape, true)
+    }
+  }, [open])
+  if (!stats) return null
+  const { count, days } = stats
+  const max = Math.max(1, ...days.map(day => day.visitors ?? 0))
   return (
-    <div className="visitor-total" title="Total since counter launch · one per browser cookie">
-      <Users aria-hidden="true" />
-      <b>{count.toLocaleString('en-IN')}</b> {count === 1 ? 'visitor' : 'visitors'}
+    <div ref={root} className="visitor-menu">
+      <button className="visitor-total" ref={trigger} aria-expanded={open}
+        aria-haspopup="dialog" onClick={() => setOpen(!open)} title="Visitor statistics">
+        <Users aria-hidden="true" />
+        <b>{number(count)}</b> {count === 1 ? 'visitor' : 'visitors'}
+      </button>
+      {open && (
+        <section className="visitor-panel" role="dialog" aria-label="Visitor statistics">
+          <div className="visit-heading">
+            <strong>Portfolio visitors</strong>
+            <button aria-label="Close visitor statistics" onClick={close}><X /></button>
+          </div>
+          <dl>
+            <div><dt>Today’s visitors</dt><dd>{number(days[6].visitors)}</dd></div>
+            <div><dt>Total visitors</dt><dd>{number(count)}</dd></div>
+          </dl>
+          <div className="visit-heading"><strong>Last 7 days</strong><small>IST</small></div>
+          <ol aria-label="Daily visitors">
+            {days.map(({ date, visitors }, i) => {
+              const label = new Date(date).toLocaleDateString('en-GB', {
+                day: 'numeric', month: 'short', timeZone: 'UTC',
+              })
+              const description = label + ' · ' + (visitors === null ? 'No data' : number(visitors) + ' visitors')
+              return (
+                <li key={date} aria-label={description} title={description}>
+                  <span>{visitors === null ? '—' : number(visitors)}</span>
+                  <div><i style={{ height: (visitors || 0) / max * 100 + '%' }} /></div>
+                  <small>{i === 6 ? 'Today' : label}</small>
+                </li>
+              )
+            })}
+          </ol>
+          <p>One per browser cookie{days.some(d => d.visitors === null) && ' · — No data'}</p>
+        </section>
+      )}
     </div>
   )
 }
@@ -125,6 +206,7 @@ export default function Desktop(s) {
       className={'os ' + (s.full ? 'standalone ' : '') + s.theme}
       style={{ '--accent': themes[s.theme], ...s.displaySize }}
       onClickCapture={(e) => {
+        if (e.target.closest('.visitor-menu')) return
         if (
           s.mobile &&
           !s.full &&
