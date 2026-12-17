@@ -51,9 +51,52 @@ function refreshStats() {
 }
 
 const number = n => n.toLocaleString('en-IN')
+let presenceRequest
+async function checkIn() {
+  const response = await fetch('/api/visitors', {
+    method: 'POST',
+    headers: { 'X-Portfolio-Visit': '1', 'X-Portfolio-Presence': '1' },
+    signal: AbortSignal.timeout(12000),
+  })
+  if (!response.ok) throw new Error('Presence unavailable')
+  const { online } = await response.json()
+  if (!Number.isSafeInteger(online) || online < 0) throw new Error('Invalid presence')
+  return online
+}
+
+function useOnline(open) {
+  const [online, setOnline] = useState(null)
+  useEffect(() => {
+    if (!navigator.cookieEnabled || location.hostname !== 'satyam-kumar-3d-portfolio.vercel.app') return
+    let active = true
+    function refresh() {
+      if (document.hidden) {
+        setOnline(null)
+        return
+      }
+      // Serialize initial cookie assignment across tabs and share in-flight requests on remount.
+      presenceRequest ??= (navigator.locks ? navigator.locks.request('portfolio-presence', checkIn) : checkIn())
+        .finally(() => { presenceRequest = null })
+      presenceRequest.catch(() => null).then(value => {
+        if (active && !document.hidden) setOnline(value)
+      })
+    }
+    refresh()
+    const timer = setInterval(refresh, open ? 15000 : 45000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      active = false
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [open])
+  return online
+}
+
 function VisitorTotal() {
   const [stats, setStats] = useState(latest)
   const [open, setOpen] = useState(false)
+  const online = useOnline(open)
   const root = useRef(null)
   const trigger = useRef(null)
   useEffect(() => {
@@ -109,6 +152,10 @@ function VisitorTotal() {
         <section className="visitor-panel" role="dialog" aria-label="Visitor statistics">
           <div className="visit-heading">
             <strong>Portfolio visitors</strong>
+            <span className="live-count" data-live={online !== null} role="status"
+              title="Browsers active in the last 90 seconds, including yours">
+              {online === null ? '—' : number(online)} online now
+            </span>
             <button aria-label="Close visitor statistics" onClick={close}><X /></button>
           </div>
           <dl>

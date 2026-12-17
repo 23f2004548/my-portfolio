@@ -24,6 +24,30 @@
   white-space: normal;
 }
 .visit-heading { display: flex; align-items: center; justify-content: space-between; }
+.live-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 8px 0 auto;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #bbb9cd;
+}
+.live-count[data-live=true] { color: #8cf7c2; background: #39df911a; }
+.live-count::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.live-count[data-live=true]::before { background: #4bf59c; box-shadow: 0 0 7px #4bf59c99; }
+@container (max-width: 340px) {
+  .visitor-panel .visit-heading { font-size: 12px; }
+  .live-count { font-size: 11px; padding: 3px 5px; margin-right: 4px; }
+}
 .visit-heading button {
   display: grid;
   place-items: center;

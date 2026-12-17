@@ -1,7 +1,33 @@
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob'
+import { randomUUID } from 'node:crypto'
 
 const file = 'visitors.json'
 const origin = 'https://satyam-kumar-3d-portfolio.vercel.app'
+
+// Keep transient presence separate from the permanent visitor totals.
+async function heartbeat(id) {
+  const path = 'online.json'
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const blob = await get(path, { access: 'private', useCache: false })
+    const saved = blob ? await new Response(blob.stream).json() : {}
+    const now = Date.now()
+    const active = Object.fromEntries(Object.entries(saved).filter(([, time]) => now - time < 90000))
+    // Multiple tabs and popup refreshes can reuse a recent check-in.
+    if (now - active[id] < 40000) return Object.keys(active).length
+    active[id] = now
+    try {
+      await put(path, JSON.stringify(active), {
+        access: 'private', addRandomSuffix: false, ttlDays: 1,
+        ...(blob ? { ifMatch: blob.blob.etag } : { allowOverwrite: false }),
+      })
+      return Object.keys(active).length
+    } catch (error) {
+      if (blob && !(error instanceof BlobPreconditionFailedError)) throw error
+      await new Promise(resolve => setTimeout(resolve, 50 + Math.random() * 150))
+    }
+  }
+  throw new Error('Presence busy')
+}
 
 function week(now) {
   const local = now + 330 * 60000
@@ -58,6 +84,13 @@ export default async function handler(req, res) {
       || req.headers.host !== new URL(origin).host)) return res.status(403).end()
   const seen = /(?:^|;\s*)__Host-portfolioSeen=1(?:;|$)/.test(req.headers.cookie || '')
   try {
+    if (record && req.headers['x-portfolio-presence'] === '1') {
+      const session = /(?:^|;\s*)__Host-presence=([a-f0-9-]{36})(?:;|$)/.exec(req.headers.cookie || '')
+      const id = session?.[1] ?? randomUUID()
+      const online = await heartbeat(id)
+      res.setHeader('Set-Cookie', '__Host-presence=' + id + '; Max-Age=300; Path=/; HttpOnly; Secure; SameSite=Lax')
+      return res.status(200).json({ online })
+    }
     const days = week(Date.now())
     const today = days[6]
     const countedToday = (req.headers.cookie || '').split(/;\s*/).includes('__Host-portfolioDay=' + today)
