@@ -142,7 +142,77 @@ function Repositories() {
 }
 export default function Social({ name, run }) {
   if (name === 'Twitter') return <XProfile />
+  if (name === 'LinkedIn') return <LinkedInProfile run={run} />
   return <ProfileCard name={name} run={run} />
+}
+function LinkedInProfile({ run }) {
+  return (
+    <div className="social social-LinkedIn" tabIndex={0}>
+      <div className="profile-banner">
+        <Linkedin />
+        <span>LinkedIn · public snapshot</span>
+      </div>
+      <div className="profile-main">
+        <div className="social-actions">
+          <div className="monogram">SK</div>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">
+            Open LinkedIn <ArrowUpRight />
+          </a>
+        </div>
+        <h1>SATYAM KUMAR</h1>
+        <div className="handle">linkedin.com/in/data-satyam</div>
+        <p className="headline">Indian Institute of Technology, Madras</p>
+        <div className="place">
+          <span>
+            <MapPin /> Dhanbad, Jharkhand, India
+          </span>
+          <span>
+            <GraduationCap /> 2023–2027
+          </span>
+        </div>
+        <div className="profile-copy">
+          <h2>About</h2>
+          <p>{profile.bio}</p>
+          <div className="skill-tags">
+            {profile.skills
+              .split(', ')
+              .slice(0, 5)
+              .map((skill) => (
+                <span key={skill}>{skill}</span>
+              ))}
+          </div>
+        </div>
+        <div className="repo-block linkedin-posts">
+          <div className="repo-title">
+            <h2>Recent public activity</h2>
+            <small>Public snapshot</small>
+          </div>
+          <article className="linkedin-post">
+            <div className="post-meta">
+              <b>SATYAM KUMAR</b>
+              <span> · 9mo</span>
+            </div>
+            <p>Made a mini project today “WebPageReader” using llama-index.</p>
+            <p>
+              Scrape web pages with BeautifulSoup, convert content into vector embeddings, and query web
+              content with natural language questions using OpenAI GPT-3.5-turbo.
+            </p>
+            <a href="https://github.com/23f2004548/Webpage-Reader" target="_blank" rel="noreferrer">
+              View WebPageReader on GitHub <ArrowUpRight />
+            </a>
+          </article>
+        </div>
+        <div className="social-links">
+          <button onClick={() => run('projects')}>
+            <FolderOpen /> Projects
+          </button>
+          <button onClick={() => run('certificates')}>
+            <GraduationCap /> Certificates
+          </button>
+        </div>
+      </div>
+    </div>
+  )
 }
 function ProfileCard({ name, run }) {
   const [Icon, handle, url] = networks[name]

@@ -17,6 +17,37 @@
 .social-GitHub {
   --site: #0d1117;
 }
+.linkedin-posts {
+  padding-bottom: 8px;
+}
+.linkedin-post {
+  border: 1px solid #ffffff20;
+  background: #ffffff08;
+  border-radius: 10px;
+  padding: 13px;
+  margin-top: 10px;
+}
+.linkedin-post p {
+  color: #dbe4ed;
+  margin: 8px 0;
+}
+.linkedin-post a {
+  color: #71b8ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.linkedin-post a svg {
+  width: 15px;
+  height: 15px;
+}
+.post-meta {
+  color: #cfe8ff;
+  font-size: 14px;
+}
+.post-meta span {
+  color: #9aaaba;
+}
 .profile-banner {
   height: 105px;
   display: flex;
