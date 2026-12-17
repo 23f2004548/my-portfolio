@@ -102,6 +102,29 @@
 .visitor-panel li i { width: 100%; border-radius: 5px; background: #ab9aff; }
 .visitor-panel li:last-child i { background: var(--green); }
 .visitor-panel li small { font-size: 10px; }
+.visitor-countries {
+  border-top: 1px solid #ffffff20;
+  padding-top: 8px;
+  margin-bottom: 8px;
+}
+.visitor-countries ul { margin-top: 4px; }
+.visitor-countries li {
+  display: grid;
+  grid-template-columns: 21px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  font-size: 13px;
+}
+.visitor-countries img { width: 21px; height: 14px; border-radius: 2px; }
+.visitor-panel .visitor-countries svg { width: 16px; height: 16px; color: #bfbad7; }
+.visitor-countries b { color: #d5ccff; }
+.visitor-panel > .visit-heading:first-child {
+  position: sticky;
+  top: -1px;
+  background: #242335;
+  z-index: 1;
+}
 @container (max-width: 450px) {
   .visitor-panel { right: 2cqw; padding: 9px 10px; }
 }

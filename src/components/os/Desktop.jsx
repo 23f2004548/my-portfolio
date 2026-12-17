@@ -12,6 +12,7 @@ import {
   Twitter,
   UserRound,
   Users,
+  Globe,
   X,
 } from 'lucide-react'
 import AppWindow from './AppWindow'
@@ -51,6 +52,32 @@ function refreshStats() {
 }
 
 const number = n => n.toLocaleString('en-IN')
+const flags = import.meta.glob('/node_modules/country-flag-icons/3x2/*.svg', {
+  eager: true, query: '?url&no-inline', import: 'default',
+})
+const regions = new Intl.DisplayNames(['en'], { type: 'region' })
+
+function VisitorCountries({ count, countries = {} }) {
+  const rows = Object.entries(countries).sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+  const unknown = count - rows.reduce((sum, [, value]) => sum + value, 0)
+  if (unknown > 0) rows.push(['', unknown])
+  return (
+    <div className="visitor-countries">
+      <div className="visit-heading"><strong>Countries</strong><small>All time</small></div>
+      <ul aria-label="Visitors by country">
+        {rows.map(([code, value]) => (
+          <li key={code || 'unknown'}>
+            {code ? <img src={flags['/node_modules/country-flag-icons/3x2/' + code + '.svg']}
+              alt="" width="21" height="14" /> : <Globe aria-hidden="true" />}
+            <span>{code ? regions.of(code) : 'Unknown'}</span>
+            <b>{number(value)}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 let presenceRequest
 async function checkIn() {
   const response = await fetch('/api/visitors', {
@@ -182,6 +209,7 @@ function VisitorTotal() {
               )
             })}
           </ol>
+          <VisitorCountries count={count} countries={stats.countries} />
           <p>One per browser cookie{days.some(d => d.visitors === null) && ' · — No data'}</p>
         </section>
       )}

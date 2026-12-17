@@ -1,5 +1,6 @@
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob'
 import { randomUUID } from 'node:crypto'
+import { hasFlag } from 'country-flag-icons'
 
 const file = 'visitors.json'
 const origin = 'https://satyam-kumar-3d-portfolio.vercel.app'
@@ -35,7 +36,7 @@ function week(now) {
     new Date(local - (6 - i) * 86400000).toISOString().slice(0, 10))
 }
 
-async function total(days, newVisitor, newDay) {
+async function total(days, newVisitor, newDay, country) {
   const today = days[6]
   for (let attempt = 0; attempt < 5; attempt++) {
     const current = await get(file, { access: 'private', useCache: false })
@@ -51,12 +52,18 @@ async function total(days, newVisitor, newDay) {
       if (day >= start) recent[day] = value
     }
     if (newDay) recent[today]++
-    const next = { count: count + Number(newVisitor), start, daily: recent }
+    // Old totals have no geographic breakdown. Assign each browser only once.
+    const countries = { ...saved.countries }
+    const known = Object.values(countries).reduce((sum, value) => sum + value, 0)
+    const assign = country && (newVisitor || known < count)
+    if (assign) countries[country] = (countries[country] ?? 0) + 1
+    const next = { count: count + Number(newVisitor), start, daily: recent, countries }
     const result = {
       count: next.count,
+      countries,
       days: days.map(date => ({ date, visitors: recent[date] ?? null })),
     }
-    if (!newVisitor && !newDay) return result
+    if (!newVisitor && !newDay && !assign) return result
     if (saved.start > today || Object.keys(daily).some(date => date > today)) {
       throw new Error('Day changed during request')
     }
@@ -82,7 +89,7 @@ export default async function handler(req, res) {
   const record = req.method === 'POST'
   if (record && (req.headers.origin !== origin || req.headers['x-portfolio-visit'] !== '1'
       || req.headers.host !== new URL(origin).host)) return res.status(403).end()
-  const seen = /(?:^|;\s*)__Host-portfolioSeen=1(?:;|$)/.test(req.headers.cookie || '')
+  const seen = /(?:^|;\s*)__Host-portfolioSeen=([12])(?:;|$)/.exec(req.headers.cookie || '')?.[1]
   try {
     if (record && req.headers['x-portfolio-presence'] === '1') {
       const session = /(?:^|;\s*)__Host-presence=([a-f0-9-]{36})(?:;|$)/.exec(req.headers.cookie || '')
@@ -94,10 +101,15 @@ export default async function handler(req, res) {
     const days = week(Date.now())
     const today = days[6]
     const countedToday = (req.headers.cookie || '').split(/;\s*/).includes('__Host-portfolioDay=' + today)
-    const stats = await total(days, record && !seen, record && !countedToday)
+    const code = req.headers['x-vercel-ip-country']
+    const country = record && seen !== '2' && typeof code === 'string' &&
+      /^[A-Z]{2}$/.test(code) && hasFlag(code) ? code : null
+    const stats = await total(days, record && !seen, record && !countedToday, country)
     const cookies = []
     const flags = '; Path=/; HttpOnly; Secure; SameSite=Lax'
-    if (record && !seen) cookies.push('__Host-portfolioSeen=1; Max-Age=34560000' + flags)
+    if (record && (!seen || country)) {
+      cookies.push('__Host-portfolioSeen=' + (country ? '2' : '1') + '; Max-Age=34560000' + flags)
+    }
     if (record && !countedToday) cookies.push('__Host-portfolioDay=' + today + '; Max-Age=86400' + flags)
     if (cookies.length) res.setHeader('Set-Cookie', cookies)
     if (!record) res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=30')
