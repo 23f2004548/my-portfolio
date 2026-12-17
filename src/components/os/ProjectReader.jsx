@@ -7,6 +7,9 @@ import {
   Layers,
   Box,
   Clock3,
+  Volume2,
+  VolumeX,
+  Captions,
   Play,
   Pause,
   Maximize,
@@ -23,13 +26,45 @@ import BdmReport, { BdmBlock } from './BdmReport'
 const films = JSON.parse(document.getElementById('film-data')?.textContent || '{}')
 const asset = (name) => films[name] || './films/' + name
 
+// Start frames of the narration takes in the 24 fps BDM film.
+const narration = [
+  [9, "At Handi Masters, just seven tables served seven hundred and three orders in three months."],
+  [149, "I wanted to find room for growth without slowing down dinner."],
+  [257, "I matched sales to food costs. That left a gross margin of thirty-nine point seven percent."],
+  [402, "So I looked for ways to earn more per order before considering discounts."],
+  [523, "From six until nine in the evening, the restaurant earned fifty-six and a half percent of its sales."],
+  [674, "Seven o’clock was the peak. I recommended preparing ingredients ahead of the rush."],
+  [817, "Friday led with eighty-three customers, but Thursday brought in the least revenue."],
+  [941, "To judge a lunch trial fairly, I’d compare Thursdays with Thursdays."],
+  [1065, "In October, the kitchen bought thirty-two litres of curd and used only four."],
+  [1185, "That eightfold gap led me to suggest smaller deliveries and a daily waste log."],
+  [1326, "Beetroot had the opposite problem. Just over one day of stock remained."],
+  [1440, "I proposed setting a reorder point for each ingredient, based on daily use and delivery time."],
+  [1601, "On the menu sheet, each non-vegetarian thali earned two hundred and twenty rupees after food costs."],
+  [1767, "Just fifty-nine sales contributed nearly thirteen thousand rupees, more than the popular chicken dish."],
+  [1942, "Smaller portions made up almost fifty-three percent of portion sales."],
+  [2046, "That gave me a starting point for a quick lunch menu using ingredients already in the kitchen."],
+  [2199, "The average dine-in bill was nearly three times the takeaway bill."],
+  [2303, "I proposed a takeaway bundle around three hundred rupees, with a check on profit after packaging."],
+  [2475, "Only one in five Handi orders included a starter."],
+  [2560, "I’d test offering a quick side while customers wait, and time the main course to catch delays."],
+  [2718, "At peak hours, UPI accounted for sixty-two percent of payment entries."],
+  [2841, "I’d keep a QR code in sight and measure how quickly customers could pay."],
+  [2970, "I turned these findings into a hundred-day plan. First, check stock and service times. Then test lunch and takeaway bundles."],
+  [3180, "I’d expand only if daily profit rose and dinner stayed on time."],
+]
+
 function Movie({ project, expanded, onExpand }) {
   const video = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
   const [started, setStarted] = useState(false)
   const [elapsed, setElapsed] = useState(0)
-  const [duration, setDuration] = useState(project.slug === 'restaurant-analytics' ? 72 : 20)
+  const narrated = project.slug === 'restaurant-analytics'
+  const [duration, setDuration] = useState(narrated ? 137 : 20)
+  const [muted, mute] = useState(false)
+  const [captions, showCaptions] = useState(false)
+  const caption = captions && narrated && narration.findLast(([frame]) => frame <= elapsed * 24)?.[1]
   const format = (seconds) =>
     Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
   function toggle() {
@@ -45,13 +80,14 @@ function Movie({ project, expanded, onExpand }) {
       ? 'Dashboard walkthrough'
       : project.lab
         ? 'Concept animation'
-        : project.slug === 'restaurant-analytics' ? 'Case study in motion' : 'Animated explainer'
+        : narrated ? 'Case study in motion' : 'Animated explainer'
   return (
     <div className="movie-slot">
       <figure className={expanded ? 'movie-expanded' : ''}>
         <div className="story-movie">
           <video
             playsInline
+            muted={muted}
             ref={video}
             disablePictureInPicture
             controlsList="nofullscreen noremoteplayback"
@@ -90,12 +126,21 @@ function Movie({ project, expanded, onExpand }) {
             </div>
           )}
         </div>
+        {captions && narrated && <div className="bd-subtitles">{caption}</div>}
         <figcaption>
           {started && !error ? (
             <div className="reader-player">
               <button aria-label={playing ? 'Pause video' : 'Play video'} onClick={toggle}>
                 {playing ? <Pause /> : <Play />}
               </button>
+              {narrated && <>
+                <button aria-label={muted ? 'Unmute narration' : 'Mute narration'} onClick={() => mute(!muted)}>
+                  {muted ? <VolumeX /> : <Volume2 />}
+                </button>
+                <button aria-label="English captions" aria-pressed={captions} onClick={() => showCaptions(!captions)}>
+                  <Captions />
+                </button>
+              </>}
               <input
                 aria-label="Video position"
                 type="range"
@@ -109,7 +154,7 @@ function Movie({ project, expanded, onExpand }) {
                 }}
               />
               <span>
-                {format(elapsed)} / {format(duration)}
+                {format(elapsed)} / {format(Math.round(duration))}
               </span>
               <button
                 aria-label={expanded ? 'Restore video' : 'Expand video inside MacBook'}
@@ -121,7 +166,7 @@ function Movie({ project, expanded, onExpand }) {
           ) : (
             <>
               <span>{desc}</span>
-              <span>{format(duration)} · Silent</span>
+              <span>{format(Math.round(duration))} · {narrated ? 'Narrated' : 'Silent'}</span>
             </>
           )}
         </figcaption>
@@ -217,8 +262,8 @@ export default function ProjectReader(s) {
   }
   return (
     <section
-      className={'story-reader' + (expanded ? ' watching' : '')}
-      style={{ '--ink': p.color }}
+      className={'story-reader' + (bdm ? ' bd-paper' : '') + (expanded ? ' watching' : '')}
+      style={{ '--ink': bdm ? '#a54b17' : p.color }}
       aria-labelledby="story-title"
     >
       <div className="reader-bar">

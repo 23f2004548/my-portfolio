@@ -4,7 +4,7 @@ import { figures, menu } from './bdmData'
 import './bdm.css'
 
 const money = v => '₹' + v.toLocaleString('en-IN')
-const colors = { Star:'#60deba', Puzzle:'#94acf9', Dog:'#fa8490', Plowhorse:'#ffb574' }
+const colors = { Star:'#256c56', Puzzle:'#315e91', Dog:'#ac3844', Plowhorse:'#954d14' }
 const focus = (set, i) => ({
   onClick: () => set(i),
   onFocus: () => set(i),
