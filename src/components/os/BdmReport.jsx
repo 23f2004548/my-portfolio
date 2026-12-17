@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, ArrowUpDown, Globe2 } from 'lucide-react'
+import { ArrowUpDown, Globe2 } from 'lucide-react'
 import { figures, menu } from './bdmData'
 import './bdm.css'
 
@@ -98,30 +98,100 @@ function Locations() {
   </>
 }
 
-export default function BdmReport({ anchor }) {
-  const [index, set] = useState(0)
-  const [name,page,note,...series] = figures[index]
-  const change = delta => set((index+delta+figures.length)%figures.length)
-  return <div className="bd-report" role="region" aria-label="Handi Masters analysis">
-    <div className="bd-kicker">Handi Masters · Varanasi · Aug–Oct 2025</div>
-    <h2>Project summary</h2>
-    <p>I compared 703 orders with October stock records and the cost of 42 dishes. Dinner peaked at 7 pm, when the restaurant served 135 unique customers. Meanwhile, the kitchen bought eight times as much curd as it used.</p>
-    <p>I proposed a noon–4 pm lunch trial, smaller purchases of perishables and quick starters during the Handi wait. I’d track lunch profit, stock coverage and starter sales to see which changes work.</p>
-    <dl>{[['Sales','₹4,73,927'],['Food cost','₹2,85,770'],['Gross profit','₹1,88,157'],['Gross margin','39.70%']].map(([label,value])=>
-      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <div className="bd-card" ref={anchor}>
-      <div className="bd-kicker">Figure 1.{index+1} of 14 · PDF page {page}</div>
-      <div className="bd-nav">
-        <button aria-label="Previous figure" onClick={()=>change(-1)}><ChevronLeft/></button>
-        <select aria-label="Report figure" value={index} onChange={e=>set(Number(e.target.value))}>
-          {figures.map(([label],i)=><option key={label} value={i}>{i+1}. {label}</option>)}
-        </select>
-        <button aria-label="Next figure" onClick={()=>change(1)}><ChevronRight/></button>
+const tables = {
+  sources: ['What I measured · August–October 2025',
+    ['Source','Scope','Question'],
+    ['Sales','703 orders','When and how did people buy?'],
+    ['Inventory','October only','How long could stock last?'],
+    ['Menu prices','42 dishes','What did each sale contribute?']],
+  stock: ['October purchases and usage · PDF pp. 11–13',
+    ['Ingredient','Bought','Used','Ratio'],
+    ['Curd','32 L','4 L','8.00×'],
+    ['Tomatoes','90 kg','20 kg','4.50×'],
+    ['Paneer','34 kg','8.2 kg','4.15×']],
+  menu: ['Selected dishes at menu-sheet prices · PDF pp. 14, 19',
+    ['Dish','Units','Profit / unit','Profit'],
+    ['Non-Veg Thali','59','₹220','₹12,980'],
+    ['Chicken Handi 250 g','129','₹75','₹9,675'],
+    ['Mushroom Dehati Full','61','₹150','₹9,150'],
+    ['Mutton Handi 500 g','44','₹180','₹7,920'],
+    ['Chicken Handi 500 g','43','₹165','₹7,095'],
+    ['Egg Curry Full','78','₹90','₹7,020']],
+  channels: ['Average order value by channel · PDF p. 15',
+    ['Channel','Orders','Sales','Per bill'],
+    ['Dine-in','505','₹4,14,374','₹820.54'],
+    ['Takeaway','198','₹59,553','₹300.77']],
+  plan: ['Proposed trials and measures · PDF pp. 17–20',
+    ['By','Action','What I’d check'],
+    ['Day 30','Prep before dinner and offer a quick side','Wait time and starter share'],
+    ['Day 30','Set stock limits by ingredient','Discards and stockouts'],
+    ['Day 60','Pilot Express Lunch','Lunch and daily profit'],
+    ['Day 100','Test takeaway bundles','Profit after packaging'],
+    ['Day 100','Feature thalis and small Handis','Profit per bill'],
+    ['Day 100','Promote signature and vegetarian dishes','Dish mix and margin']],
+}
+
+const cards = [
+  ['How much of sales remained after food cost?', '39.70% · ₹1,88,157 divided by ₹4,73,927, before overhead.'],
+  ['Which three hours earned over half of sales?', '6–8:59 pm · ₹2,67,566 across the three months.'],
+  ['How much curd did the kitchen buy for each litre used?', '8 litres · 32 bought ÷ 4 used. The gap signals risk.'],
+  ['Why feature the Non-Veg Thali?', '59 sales × ₹220 earned ₹12,980, the largest dish contribution.'],
+  ['How much more was a dine-in bill worth?', '₹519.77 more · ₹820.54 compared with ₹300.77.'],
+  ['How would I judge the starter trial?', 'Beat the 19.8% baseline while protecting profit and main-course timing.'],
+]
+
+function Card({ pair, number }) {
+  const [open, flip] = useState(false)
+  return <button className="bd-flash" aria-pressed={open} onClick={()=>flip(!open)}>
+    <span className="bd-kicker">0{number} / {open ? 'Answer' : 'Question'}</span>
+    <strong>{pair[Number(open)]}</strong>
+    <small>{open ? 'Show question' : 'Reveal answer'} ↻</small>
+  </button>
+}
+
+export function BdmBlock({ block }) {
+  if (block.cards) return <div className="bd-report bd-deck">
+    {cards.map((pair,i)=><Card key={pair[0]} pair={pair} number={i+1}/>)}
+  </div>
+  if (block.table) {
+    const [caption, headers, ...rows] = tables[block.table]
+    return <div className="bd-report">
+      <div className={'bd-table '+block.table} tabIndex={0} role="region" aria-label={caption}>
+        <table>
+          <caption>{caption}</caption>
+          <thead><tr>{headers.map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map(([label,...cells])=><tr key={cells.join()}>
+            <th scope="row">{label}</th>{cells.map((v,i)=><td key={i}>{v}</td>)}
+          </tr>)}</tbody>
+        </table>
       </div>
+    </div>
+  }
+  const index = block.figure - 1
+  const [name,page,note,...series] = figures[index]
+  return <div className="bd-report" data-figure={block.figure} tabIndex={-1} role="group" aria-label={name}>
+    <div className="bd-card">
+      <div className="bd-kicker">Figure 1.{block.figure} · PDF page {page}</div>
       <h3>{name}</h3>
       {index===9 ? <Matrix/> : index===12 ? <Locations/> : <Bars key={index} index={index} series={series}/>}
       <p>{note}</p>
       {[9,13].includes(index) && <small>These figures use the menu price sheet. Twelve dishes have different prices in the sales records, which supply the summary revenue.</small>}
+    </div>
+  </div>
+}
+
+export default function BdmReport({ anchor, onFigure }) {
+  return <div className="bd-report" role="region" aria-label="Handi Masters analysis">
+    <div className="bd-kicker">Handi Masters · Varanasi · Aug–Oct 2025</div>
+    <h2>Where could the kitchen earn more?</h2>
+    <p>In three hours each evening, the restaurant made over half its sales. I proposed a short lunch menu, smaller deliveries of perishables and a four-week trial of quick starters during the Handi wait.</p>
+    <dl>{[['Sales','₹4,73,927'],['Food cost','₹2,85,770'],['Gross profit','₹1,88,157'],['Gross margin','39.70%']].map(([label,value])=>
+      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <div className="bd-nav" ref={anchor}>
+      <select aria-label="Report figure" value="" onChange={e=>onFigure(Number(e.target.value))}>
+        <option value="" disabled>Jump to any of the 14 figures</option>
+        {figures.map(([label],i)=><option key={label} value={i+1}>1.{i+1} · {label}</option>)}
+      </select>
     </div>
   </div>
 }

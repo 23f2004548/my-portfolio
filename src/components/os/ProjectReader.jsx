@@ -18,7 +18,7 @@ import { stories } from '../../stories'
 import { Command } from './TerminalApp'
 import './reader.css'
 import { CodeMark, PdfMark } from './Viewers'
-import BdmReport from './BdmReport'
+import BdmReport, { BdmBlock } from './BdmReport'
 
 const films = JSON.parse(document.getElementById('film-data')?.textContent || '{}')
 const asset = (name) => films[name] || './films/' + name
@@ -29,7 +29,7 @@ function Movie({ project, expanded, onExpand }) {
   const [error, setError] = useState(false)
   const [started, setStarted] = useState(false)
   const [elapsed, setElapsed] = useState(0)
-  const [duration, setDuration] = useState(20)
+  const [duration, setDuration] = useState(project.slug === 'restaurant-analytics' ? 72 : 20)
   const format = (seconds) =>
     Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
   function toggle() {
@@ -45,7 +45,7 @@ function Movie({ project, expanded, onExpand }) {
       ? 'Dashboard walkthrough'
       : project.lab
         ? 'Concept animation'
-        : 'Animated explainer'
+        : project.slug === 'restaurant-analytics' ? 'Case study in motion' : 'Animated explainer'
   return (
     <div className="movie-slot">
       <figure className={expanded ? 'movie-expanded' : ''}>
@@ -156,7 +156,7 @@ export default function ProjectReader(s) {
     }
   }
   const [section, highlight] = useState(0)
-  const minutes = Math.ceil(story.sections.flat().join(' ').split(/\s+/).length / 210)
+  const minutes = Math.ceil(story.sections.flat().filter(t => typeof t === 'string').join(' ').split(/\s+/).length / 210)
   useEffect(() => {
     scroll.current.focus({ preventScroll: true })
   }, [p])
@@ -303,8 +303,12 @@ export default function ProjectReader(s) {
             />
           </div>
         </div>
-        {bdm && <BdmReport anchor={report} />}
-        <div className="story-layout story-body">
+        {bdm && <BdmReport anchor={report} onFigure={n => {
+          const target = scroll.current.querySelector('[data-figure="' + n + '"]')
+          target.focus({preventScroll:true})
+          scrollToTarget(target)
+        }} />}
+        <div className={'story-layout story-body' + (bdm ? ' bd-story' : '')}>
           <aside>
             <div className="eyebrow">In this article</div>
             {story.sections.map(([title], i) => (
@@ -322,7 +326,9 @@ export default function ProjectReader(s) {
             {story.sections.map(([title, ...paragraphs]) => (
               <section key={title}>
                 <h2>{title}</h2>
-                {paragraphs.map((t) => (
+                {paragraphs.map((t) => typeof t === 'object' ? (
+                  <BdmBlock key={t.table || t.figure || 'cards'} block={t} />
+                ) : (
                   <p key={t}>{t}</p>
                 ))}
               </section>
