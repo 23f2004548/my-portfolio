@@ -11,6 +11,7 @@ export const profile = {
 export const projects = [
   {
     slug: 'retail-ai',
+    metric: { percent: 80, label: 'Reduction in store-to-HQ escalations' },
     name: 'Retail AI Automation',
     color: '#9d86ff',
     tags: ['FastMCP', 'Claude', 'FastAPI', 'SQLite'],
@@ -25,6 +26,7 @@ export const projects = [
   },
   {
     slug: 'restaurant-analytics',
+    metric: { percent: 78, label: 'Share of visits between 6 and 9 pm' },
     name: 'Restaurant Analytics',
     color: '#ffac6e',
     tags: ['Python', 'Pandas', 'NumPy', 'BDM'],
