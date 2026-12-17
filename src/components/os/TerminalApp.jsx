@@ -190,13 +190,14 @@ export default function TerminalApp(s) {
       : ['projects', 'certificates', 'resume', 'about', 'contact']
   useEffect(() => {
     const el = scroll.current
-    const bottom = () => (el.scrollTop = el.scrollHeight)
+    const preview = s.mobile && !s.full && s.entries.length === 1 && s.entries[0].kind === 'intro'
+    const bottom = () => (el.scrollTop = preview ? 0 : el.scrollHeight)
     bottom()
     const watcher = new ResizeObserver(bottom)
     watcher.observe(el.firstChild)
     watcher.observe(el)
     return () => watcher.disconnect()
-  }, [s.entries])
+  }, [s.entries, s.mobile, s.full])
   return (
     <>
       <div
