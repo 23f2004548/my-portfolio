@@ -277,6 +277,12 @@ pre {
     sans-serif;
   letter-spacing: -0.65px;
 }
+.visitor-total {
+  margin-top: 0.55em;
+  font: 500 clamp(13px, 2.2cqw, 20px)/1.4 var(--mono);
+  color: #d4d2e7;
+}
+.visitor-total b { color: var(--green); font-variant-numeric: tabular-nums; }
 .role span {
   font-size: 21px;
   vertical-align: 3px;
