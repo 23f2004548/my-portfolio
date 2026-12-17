@@ -1,3 +1,4 @@
+import BdmTools from './BdmTools'
 import { useState } from 'react'
 import { ArrowUpDown, Globe2 } from 'lucide-react'
 import { figures, menu } from './bdmData'
@@ -180,13 +181,10 @@ export function BdmBlock({ block }) {
   </div>
 }
 
-export default function BdmReport({ anchor, onFigure }) {
+export default function BdmReport({ anchor, onFigure, chapter, tools }) {
   return <div className="bd-report" role="region" aria-label="Handi Masters analysis">
     <div className="bd-kicker">Handi Masters · Varanasi · Aug–Oct 2025</div>
-    <h2>Where could the kitchen earn more?</h2>
-    <p>In three hours each evening, the restaurant made over half its sales. I proposed a short lunch menu, smaller deliveries of perishables and a four-week trial of quick starters during the Handi wait.</p>
-    <dl>{[['Sales','₹4,73,927'],['Food cost','₹2,85,770'],['Gross profit','₹1,88,157'],['Gross margin','39.70%']].map(([label,value])=>
-      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <BdmTools anchor={tools} figure={onFigure} chapter={chapter}/>
     <div className="bd-nav" ref={anchor}>
       <select aria-label="Report figure" value="" onChange={e=>onFigure(Number(e.target.value))}>
         <option value="" disabled>Jump to any of the 14 figures</option>

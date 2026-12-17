@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const read = (name) => readFileSync('dist/' + name)
 const files = readdirSync('dist/assets')
 const mime = {
+  wasm: 'application/wasm',
   woff2: 'font/woff2',
   woff: 'font/woff',
   svg: 'image/svg+xml',
@@ -23,6 +24,9 @@ let js = read('assets/' + code[0])
   .replaceAll('./mark.svg', data('mark.svg'))
   .replaceAll('./Satyam-Kumar-Resume.pdf', data('Satyam-Kumar-Resume.pdf'))
   .replaceAll('</script', '<\\/script')
+for (const file of files.filter(name => name.endsWith('.wasm'))) {
+  js = js.replaceAll(file, data('assets/' + file))
+}
 for (const image of readdirSync('dist/social')) {
   js = js.replaceAll('./social/' + image, data('social/' + image))
 }

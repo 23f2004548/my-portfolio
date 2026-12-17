@@ -191,6 +191,18 @@ export default function ProjectReader(s) {
   const link = useRef()
   const report = useRef()
   const bdm = p.slug === 'restaurant-analytics'
+  const tools = useRef()
+  useEffect(() => {
+    if (!bdm || !window.IntersectionObserver) return
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('bt-entered')
+        observer.unobserve(entry.target)
+      }
+    }, {root:scroll.current})
+    scroll.current.querySelectorAll('.bd-story .bd-card, .bd-story h2, .bd-story .bd-table').forEach(el=>observer.observe(el))
+    return () => observer.disconnect()
+  }, [bdm])
   async function copyLink() {
     link.current.select()
     try {
@@ -251,12 +263,13 @@ export default function ProjectReader(s) {
   }
   function scrollToTarget(target) {
     const el = scroll.current
+    const bdmOffset = bdm && target.closest('.bd-story') ? 78 : 34
     el.scrollTo({
       top:
         el.scrollTop +
         ((target.getBoundingClientRect().top - el.getBoundingClientRect().top) * el.offsetHeight) /
           el.getBoundingClientRect().height -
-        34,
+        bdmOffset,
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
   }
@@ -314,6 +327,7 @@ export default function ProjectReader(s) {
               <div className="story-meta">
                 <Clock3 size={15} />
                 {minutes} min read
+                {bdm && <button className="launch-app" onClick={() => scrollToTarget(tools.current)}>Explore the case study</button>}
                 {bdm && <button className="launch-app" onClick={() => jump(-1)}>Explore 14 figures</button>}
                 {!p.lab &&
                   (p.slug === 'restaurant-analytics' ? (
@@ -348,11 +362,18 @@ export default function ProjectReader(s) {
             />
           </div>
         </div>
-        {bdm && <BdmReport anchor={report} onFigure={n => {
+        {bdm && <BdmReport anchor={report} chapter={jump} tools={tools} onFigure={n => {
           const target = scroll.current.querySelector('[data-figure="' + n + '"]')
           target.focus({preventScroll:true})
           scrollToTarget(target)
         }} />}
+        {bdm && <div className="bt-journey">
+          <div role="group" aria-label="Business journey">
+            {[['Problem',0],['Demand',1],['Stock',2],['Menu',4],['Orders',5],['Plan',7]].map(([name,start],i,list)=>
+              <button key={name} onClick={()=>jump(start)} aria-current={section>=start && section<(list[i+1]?.[1] ?? 9) ? 'step' : undefined}
+                className={section>=start?'bt-past':''}>{name}</button>)}
+          </div>
+        </div>}
         <div className={'story-layout story-body' + (bdm ? ' bd-story' : '')}>
           <aside>
             <div className="eyebrow">In this article</div>
