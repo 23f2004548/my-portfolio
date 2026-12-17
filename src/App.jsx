@@ -35,6 +35,7 @@ class RenderGuard extends Component {
 }
 const choices = [
   'help',
+  'sandbox',
   'notes',
   'spotlight',
   'projects',
@@ -158,6 +159,9 @@ export default function App() {
     )
       show('Terminal')
     switch (cmd) {
+      case 'sandbox':
+        open('Sandbox')
+        break
       case 'notes':
         open('Notes')
         break

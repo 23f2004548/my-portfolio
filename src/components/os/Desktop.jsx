@@ -1,3 +1,5 @@
+import Sandbox from './Sandbox'
+import { Braces } from 'lucide-react'
 import { useEffect, useState, useLayoutEffect, useRef } from 'react'
 import {
   Wifi,
@@ -247,6 +249,7 @@ const icons = [
   ['Finder', 'find', Finder],
   ['Terminal', 'term', Terminal],
   ['VS Code', 'code-dock', CodeMark],
+  ['Sandbox', 'sandbox-icon', Braces],
   ['Notes', 'note-icon', NotebookPen],
   ['PDF Reader', 'pdf-dock', PdfMark],
   ['About', 'about', UserRound],
@@ -364,6 +367,8 @@ export default function Desktop(s) {
                       <TerminalApp {...props} />
                     ) : name === 'Finder' ? (
                       <FinderApp key={s.folder} {...props} />
+                    ) : name === 'Sandbox' ? (
+                      <Sandbox key={win.version} initialMode={win.mode}/>
                     ) : name === 'Notes' ? (
                       <Notes key={win.note ?? 'home'} initial={win.note} open={open}/>
                     ) : viewer ? (

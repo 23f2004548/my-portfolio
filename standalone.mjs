@@ -18,14 +18,14 @@ function data(name) {
   return 'data:' + mime[name.split('.').at(-1)] + ';base64,' + read(name).toString('base64')
 }
 let html = read('index.html').toString()
-const code = files.filter((x) => x.endsWith('.js') && !x.startsWith('skulpt'))
+const code = files.filter((x) => x.endsWith('.js') && x.startsWith('index-'))
 if (code.length !== 1) throw new Error('Expected one bundled module')
 let js = read('assets/' + code[0])
   .toString()
   .replaceAll('./mark.svg', data('mark.svg'))
   .replaceAll('./Satyam-Kumar-Resume.pdf', data('Satyam-Kumar-Resume.pdf'))
   .replaceAll('</script', '<\\/script')
-for (const file of files.filter(name => name.endsWith('.wasm') || name.startsWith('skulpt'))) {
+for (const file of files.filter(name => name.endsWith('.wasm') || (name.endsWith('.js') && !name.startsWith('index-')))) {
   js = js.replaceAll(file, data('assets/' + file))
 }
 for (const image of readdirSync('dist/social')) {

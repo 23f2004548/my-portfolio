@@ -17,6 +17,7 @@
     "@vercel/blob": "^2.9.0",
     "country-flag-icons": "^1.6.20",
     "gsap": "3.13.0",
+    "just-bash": "3.6.4",
     "lucide-react": "0.555.0",
     "react": "19.2.1",
     "react-dom": "19.2.1",
