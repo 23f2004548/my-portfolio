@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile, projects, labs } from '../../portfolioData'
 export const help = [
+  ['spotlight', 'Search this MacBook'],
+  ['notes', 'Articles and learning journal'],
   ['about', 'Bio & background'],
   ['project / projects', 'Open Finder'],
   ['ls', 'Browse project files'],
@@ -16,7 +18,7 @@ export const help = [
   ['github', 'Public repositories'],
   ['neofetch', 'System profile'],
   ['ask "…"', 'Ask my local AI twin'],
-  ['theme <name>', 'cyber / amber / matrix'],
+  ['theme <name>', 'light / dark / cyber / amber / matrix'],
   ['visualize <slug>', 'Project a 3D graph'],
   ['gravity off | on', 'Float desk items'],
   ['back', 'Previous view'],

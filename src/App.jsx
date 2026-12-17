@@ -35,6 +35,8 @@ class RenderGuard extends Component {
 }
 const choices = [
   'help',
+  'notes',
+  'spotlight',
   'projects',
   'about',
   'resume',
@@ -156,6 +158,13 @@ export default function App() {
     )
       show('Terminal')
     switch (cmd) {
+      case 'notes':
+        open('Notes')
+        break
+      case 'spotlight':
+        zoom()
+        searchDesk(true)
+        break
       case 'twitter':
       case 'x':
         open('Twitter')
@@ -228,11 +237,14 @@ export default function App() {
         else open('Terminal')
         break
       case 'theme':
-        if (Object.hasOwn(themes, arg)) {
+        if (['light','dark'].includes(arg)) {
+          mode(arg)
+          result.text = 'Appearance set to ' + arg + '.'
+        } else if (Object.hasOwn(themes, arg)) {
           setTheme(arg)
           chime()
           result.text = 'Theme set to ' + arg + '.'
-        } else result.text = 'Choose cyber, amber or matrix.'
+        } else result.text = 'Choose light, dark, cyber, amber or matrix.'
         break
       case 'gravity':
         if (['off', 'on'].includes(arg)) {
@@ -367,7 +379,27 @@ export default function App() {
     window.addEventListener('keydown', listen)
     return () => window.removeEventListener('keydown', listen)
   })
+  const [spotlight, searchDesk] = useState(false)
+  const [appearance, changeAppearance] = useState(() => {
+    try { return localStorage.getItem('desk-appearance') || 'default' } catch { return 'default' }
+  })
+  function mode(next) {
+    changeAppearance(next)
+    try { localStorage.setItem('desk-appearance', next) } catch {}
+  }
+  useEffect(() => {
+    function shortcut(e) {
+      if ((e.metaKey || e.ctrlKey) && (e.code === 'Space' || e.key.toLowerCase() === 'k')) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        if (!e.repeat) { zoom(); searchDesk(v => !v) }
+      }
+    }
+    window.addEventListener('keydown', shortcut, true)
+    return () => window.removeEventListener('keydown', shortcut, true)
+  })
   const state = {
+    spotlight, searchDesk, appearance, mode,
     app,
     flat,
     reading,

@@ -3,7 +3,7 @@ import {
   Wifi,
   BatteryFull,
   Search,
-  SlidersHorizontal,
+  Sun, Moon, NotebookPen,
   Terminal,
   FileText,
   Mail,
@@ -241,10 +241,13 @@ function Finder() {
 }
 
 import './windows.css'
+import { Spotlight, Notes } from './DeskExtras'
+import './extras.css'
 const icons = [
   ['Finder', 'find', Finder],
   ['Terminal', 'term', Terminal],
   ['VS Code', 'code-dock', CodeMark],
+  ['Notes', 'note-icon', NotebookPen],
   ['PDF Reader', 'pdf-dock', PdfMark],
   ['About', 'about', UserRound],
   ['Résumé', 'doc', FileText],
@@ -282,6 +285,7 @@ export default function Desktop(s) {
   }
   return (
     <section
+      data-appearance={s.appearance}
       className={'os ' + (s.full ? 'standalone ' : '') + s.theme}
       style={{ '--accent': themes[s.theme], ...s.displaySize }}
       onClickCapture={(e) => {
@@ -310,8 +314,10 @@ export default function Desktop(s) {
         <VisitorTotal />
         <BatteryFull />
         <Wifi />
-        <Search />
-        <SlidersHorizontal />
+        <button className="os-tool" aria-label="Spotlight search" title="Spotlight (Ctrl or ⌘ + Space)" onClick={()=>{s.zoom();s.searchDesk(true)}}><Search/></button>
+        <button className="os-tool" aria-label={s.appearance==='light'?'Switch to dark mode':'Switch to light mode'} title="Change appearance" onClick={()=>s.mode(s.appearance==='light'?'dark':'light')}>
+          {s.appearance==='light'?<Moon/>:<Sun/>}
+        </button>
         <Clock />
       </div>
       <div
@@ -358,6 +364,8 @@ export default function Desktop(s) {
                       <TerminalApp {...props} />
                     ) : name === 'Finder' ? (
                       <FinderApp key={s.folder} {...props} />
+                    ) : name === 'Notes' ? (
+                      <Notes key={win.note ?? 'home'} initial={win.note} open={open}/>
                     ) : viewer ? (
                       <Viewer win={win} active={active} compact={compact} />
                     ) : (
@@ -391,6 +399,7 @@ export default function Desktop(s) {
         </div>
       </div>
       {s.reading && <ProjectReader key={s.project.slug} {...s} />}
+      {s.spotlight && <Spotlight {...s} dock={dock}/>}
     </section>
   )
 }

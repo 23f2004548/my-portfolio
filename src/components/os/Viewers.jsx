@@ -1,3 +1,4 @@
+import Examples from './Examples'
 import { memo, useState, useEffect, useRef } from 'react'
 import {
   X,
@@ -138,6 +139,7 @@ function Workspace({ id, mobile, sources }) {
     [query, filter] = useState(''),
     [copied, copy] = useState(false)
   useEffect(() => toggle(!mobile), [mobile])
+  const [demo,showDemo]=useState(false)
   const code = sources[slug][file]
   const groups = {}
   for (const path of Object.keys(sources[slug])) {
@@ -222,6 +224,8 @@ function Workspace({ id, mobile, sources }) {
         </aside>
       )}
       <div className="editor">
+        <button className="run-examples" onClick={()=>showDemo(true)}>▶ Run examples</button>
+        {demo && <Examples close={()=>showDemo(false)}/>} 
         {!file ? (
           <div className="closed-file" ref={body}>
             <CodeMark />
