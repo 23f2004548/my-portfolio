@@ -424,6 +424,22 @@
 .phone:not(.full) .os .managed .terminal {
   padding-top: 14px;
 }
+@container (max-height: 420px) {
+  .phone:not(.full) .os .managed .terminal { padding: 4px 12px; }
+  .phone:not(.full) .managed .intro {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+  }
+  .phone:not(.full) .managed .intro :is(.identity,.role,.tip) { display: none; }
+  .phone:not(.full) .managed .intro h1 {
+    font-size: clamp(17px, 5.8cqw, 28px);
+    margin: 0;
+  }
+  .phone:not(.full) .managed .visitor-total { font-size: 12px; margin: 0; }
+  .phone:not(.full) .managed .command { margin-top: 2px; }
+}
 .phone .os .managed .status-line {
   padding-right: 23px;
 }
