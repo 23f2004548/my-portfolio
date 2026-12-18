@@ -5,7 +5,6 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const edges = ['n', 'e', 's', 'w', 'ne', 'nw', 'sw', 'se']
 function defaults(name, W, H, mobile) {
   const [rw, rh, offset] = {
-    Sandbox: [0.9, 0.96, 0.55],
     Notes: [0.82, 0.93, 0.6],
     Terminal: [0.85, 0.9, 0.5],
     Finder: [0.96, 0.97, 0.5],

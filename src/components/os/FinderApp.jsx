@@ -229,7 +229,7 @@ export default function FinderApp(s) {
     expand(false)
     if (doc) return view('pdf', doc)
     if (label === 'GitHub' || label === 'LinkedIn') return open(label)
-    if (label === 'VS Code') return view('code', 'linuxmaster')
+    if (label === 'VS Code') return view('code', 'temporary')
     if (label === 'PDF Reader') return view('pdf', 'resume')
     if (label === 'Terminal') return s.mobile ? s.typeCommand() : open('Terminal')
     search('')

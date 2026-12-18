@@ -160,7 +160,7 @@ export default function App() {
       show('Terminal')
     switch (cmd) {
       case 'sandbox':
-        open('Sandbox')
+        view('code','temporary')
         break
       case 'notes':
         open('Notes')
@@ -228,7 +228,7 @@ export default function App() {
         break
       case 'code':
       case 'vscode':
-        view('code', ['trekking', 'retail-ai', 'linuxmaster'].includes(arg) ? arg : 'linuxmaster')
+        view('code', ['trekking', 'retail-ai', 'linuxmaster'].includes(arg) ? arg : 'temporary')
         break
       case 'pdf':
         view('pdf', ['cloud', 'ethical', 'bdm'].includes(arg) ? arg : 'resume')

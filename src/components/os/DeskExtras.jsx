@@ -58,7 +58,7 @@ export function Spotlight(s) {
     return ()=>before?.focus({preventScroll:true})
   },[])
   const entries=[
-    ...['Sandbox','Notes','VS Code','Finder','PDF Reader','Terminal','GitHub','LinkedIn','Twitter'].map(name=>[name,'App',Layers,()=>s.dock(name),name==='VS Code'?'code examples python javascript run':name==='Sandbox'?'jupyter notebook html css java rust python javascript solidity sql git bash ubuntu kali c++':'']),
+    ...['Notes','VS Code','Finder','PDF Reader','Terminal','GitHub','LinkedIn','Twitter'].map(name=>[name,'App',Layers,()=>s.dock(name),name==='VS Code'?'code examples sandbox run jupyter notebook html css java rust python javascript solidity sql git bash ubuntu kali c++':'']),
     ...all.map(p=>[p.name,p.lab?'AI Lab':'Project',Folder,()=>s.open('Finder',p),[p.slug,p.tags,p.summary,p.slug==='restaurant-analytics'?'bdm':''].join(' ')]),
     ...documents.map(d=>[d.name,d.certificate?'Certificate':'PDF',d.certificate?Award:FileText,()=>s.view('pdf',d.id),d.summary+' '+d.id]),
     ...profile.skills.split(/, | and /).map(skill=>[skill,'Skill · About',Code2,()=>s.run('about')]),

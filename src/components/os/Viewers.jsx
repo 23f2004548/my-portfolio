@@ -1,3 +1,4 @@
+import Workbench from './Sandbox'
 import Examples from './Examples'
 import { memo, useState, useEffect, useRef } from 'react'
 import {
@@ -428,7 +429,9 @@ export const Viewer = memo(function Viewer({ win, active, compact }) {
   const Pane = win.name === 'VS Code' ? Code : Pdf
   return (
     <section className="viewer">
-      <Pane key={win.version} id={win.id} mobile={compact} active={active} />
+      {win.name==='VS Code' ? <Workbench key={win.version} source={win.id!=='temporary'}>
+        <Code id={win.id==='temporary'?'linuxmaster':win.id} mobile={compact} active={active}/>
+      </Workbench> : <Pane key={win.version} id={win.id} mobile={compact} active={active} />}
     </section>
   )
 })

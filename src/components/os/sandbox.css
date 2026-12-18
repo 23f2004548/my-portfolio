@@ -1,5 +1,3 @@
-.os .sandbox-icon {background:linear-gradient(145deg,#187f77,#154064);color:white}
-.phone .os .dock > *:not(i) {width:min(8.2cqw,43px);height:min(8.2cqw,43px)}
 .sb {flex:1;min-height:0;display:flex;flex-direction:column;background:#141821;color:#ebeffa;font:15px/1.5 'Inter Variable',sans-serif}
 .sb-bar,.sb-actions,.sb button {display:flex;align-items:center;gap:7px}
 .sb-bar {padding:10px;background:#202633;border-bottom:1px solid #394157}
@@ -17,3 +15,20 @@
 .sb-page iframe {width:100%;height:235px;background:white;border-radius:6px}
 .os[data-appearance=light] .sb-page iframe {filter:invert(1) hue-rotate(180deg)}
 @container(max-width:450px){.sb-bar{gap:4px;padding:7px}.sb button,.sb select{padding:6px;font-size:13px}.sb-page{padding:12px}.sb textarea{font-size:16px}}
+.workbench {flex:1;position:relative;display:flex;flex-direction:column;min-height:0;font:14px/1.4 'Inter Variable',sans-serif}
+.workbench nav,.file-strip,.workbench form>div{display:flex;align-items:center;overflow:auto;background:#181818;flex:none}
+.workbench nav button,.file-strip button,.workbench form button{white-space:nowrap;padding:9px 12px;border-radius:0;color:#ddd;min-height:36px}
+.workbench nav button:last-child{margin-left:auto;color:#95ddff}
+.workbench nav button[aria-pressed=true],.file-strip button[aria-current=true]{background:#26292e;box-shadow:inset 0 2px #4eb1ff;color:white}
+.workbench form{padding:10px;background:#181818;overflow:auto;max-height:65%;flex:none}
+.workbench form input{min-width:0;flex:1;padding:7px;background:#303030;border:1px solid #409beb;font-size:16px}
+.workbench form small{color:#ffd499}
+.workbench .extensions{flex-wrap:wrap}
+.workbench .extensions button{padding:4px 8px;color:#9ed2ff;min-height:30px}
+.workbench footer{background:#086498;color:white;font-size:12px;padding:4px 12px}
+.workbench .sb-bar strong{margin-right:auto;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workbench .sb-page textarea{resize:vertical}
+.workbench .sb{min-height:0}
+.workbench button:hover{filter:brightness(1.18)}
+.file-strip select{background:#222;color:#ddd;padding:7px 5px;max-width:124px;position:sticky;left:0;z-index:1}
+.file-strip{position:relative}
