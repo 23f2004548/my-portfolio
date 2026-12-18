@@ -1,0 +1,72 @@
+.os[data-sky=Dawn],.preferences [data-sky=Dawn]{--sky:linear-gradient(155deg,#51388b,#ec89ae 48%,#ffd8ab)}
+.os[data-sky=Daylight],.preferences [data-sky=Daylight]{--sky:linear-gradient(155deg,#1256cc,#3ecad9 59%,#cdfff3)}
+.os[data-sky=Dusk],.preferences [data-sky=Dusk]{--sky:linear-gradient(150deg,#161050,#8043cc 55%,#ff906f)}
+.os[data-sky=Midnight],.preferences [data-sky=Midnight]{--sky:linear-gradient(155deg,#050620,#32287c 59%,#096283)}
+.os[data-sky]:not([data-sky=Waves]),.preferences i[data-sky]{background:radial-gradient(ellipse 89% 74% at 80% 115%,#201063 10%,#6150dc99 84%,transparent 84.5%),radial-gradient(ellipse 80% 75% at 0 104%,#21196c 10%,#8376ff99 87%,transparent 87.5%),var(--sky,linear-gradient(100deg,#e38798,#16cbc6))}
+.preferences i[data-sky=Waves]{background:url('/waves.svg') center/cover}
+.os[data-still=true] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.os[data-bold=true]{--sheet:#000;--rail:#101010;--text:white;--secondary:white;--rule:#888}
+.os[data-bold=true] button{outline:1px solid currentColor}
+.os .dock{gap:min(1.1cqw,11px);max-width:98%;padding-inline:1cqw}
+.os .dock :is(button,a){width:min(6cqw,56px);height:min(6cqw,56px);border-radius:min(1.5cqw,14px);flex:none}
+.os .launcher{background:linear-gradient(135deg,#5ee4ff,#7044dd)}
+.os .player{background:linear-gradient(#ff7589,#eb1748)}
+.os .settings{background:linear-gradient(#a2abb8,#4e5764)}
+.os .safari{background:linear-gradient(#40dbff,#064adc)}
+.os .mission{background:linear-gradient(120deg,#32aacc,#e569ff)}
+.os .sysveil{position:absolute;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;color:white;background:#090d2899;backdrop-filter:blur(30px);overflow:auto;font:500 clamp(13px,1.6cqw,19px) system-ui}
+.sysveil button,.system a{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.startup img{width:clamp(48px,10cqw,112px);aspect-ratio:1;object-fit:cover}
+.startup .portrait{border-radius:50%;border:3px solid #fff6;box-shadow:0 10px 30px #09012160}
+.startup strong{font-size:1.6em}
+.startup button:first-of-type{background:#fff;color:#201936;border-radius:30px;padding:10px 20px}
+.startup i{height:4px;width:170px;border-radius:4px;background:linear-gradient(90deg,white 50%,#fff3 50%) 100%/200%;animation:loadOS 1.2s forwards}
+@keyframes loadOS{to{background-position:0}}
+.os .padgrid{padding:4%;gap:4%}
+.padgrid header,.system header{display:flex;align-items:center;gap:12px}
+.padgrid input{border:1px solid #fff5;background:#fff2;border-radius:10px;padding:6px;text-align:center;width:min(230px,55cqw)}
+.padgrid>div{width:94%;display:grid;grid-template-columns:repeat(5,1fr);gap:2cqw;overflow:auto;padding:8px}
+.padgrid>div button{flex-direction:column;animation:rise .28s backwards;font-size:.9em}
+@keyframes rise{from{opacity:0;transform:translateY(9px) scale(.82)}}
+.padgrid span{display:grid;place-items:center;width:clamp(40px,7cqw,76px);aspect-ratio:1;border-radius:23%;box-shadow:inset 0 2px 3px #fff7,0 6px 12px #0003;background-color:#49428e}
+.padgrid span svg{width:64%;height:64%}
+.padgrid span .face{width:100%;height:100%;background:#39acf8;border-radius:23%}
+.os .desk-area[data-overview=true]{background:#09092455;border-radius:18px}
+.os .desk-area[data-overview=true] .managed{transition:transform .3s,top .3s,left .3s;pointer-events:none}
+.overview{position:absolute;inset:0;z-index:100;text-align:center;color:white}
+.overview .done,.overview span{padding:4px 12px;border-radius:15px;background:#151227de;font-size:14px}
+.overview .pick{position:absolute;display:flex;align-items:flex-end;justify-content:center;border-radius:14px;animation:rise .3s}
+.overview .pick:hover{outline:3px solid var(--accent)}
+.overview span{transform:translateY(16px)}
+.os .system{flex:1;min-height:0;overflow:auto;background:var(--sheet);color:var(--text);font:14px/1.5 system-ui;accent-color:var(--accent)}
+.system h2{font-weight:700;font-size:1.5em;margin:10px 0;overflow-wrap:anywhere}
+.system button,.system a{padding:7px 11px;background:#85859826;margin:4px;border-radius:10px;text-transform:capitalize}
+.system button:hover,.system button[aria-pressed=true]{outline:2px solid var(--accent)}
+.preferences,.system article,.record{padding:16px 5% 24px}
+.preferences fieldset,.preferences label{margin:10px 0;padding:10px;border:1px solid var(--rule);border-radius:13px}
+.preferences legend{font-weight:bold;padding:0 6px}
+.preferences label{display:flex;justify-content:space-between}
+.preferences input{width:20px}
+.preferences i{display:block;width:66px;height:40px;border-radius:6px}
+.preferences b{display:inline-block;width:12px;height:12px;border-radius:100%;margin-right:6px}
+.system p{color:var(--secondary);margin:10px 0}
+.system header{position:sticky;top:0;background:var(--rail);padding:6px;gap:2px}
+.system header button{padding:3px}
+.system button:disabled{opacity:.4}
+.system select{background:var(--sheet);padding:6px;border-radius:8px;flex:1;min-width:0}
+.system iframe{width:100%;height:calc(100% - 52px);background:white}
+.system .sitecard{width:min(240px,95%);text-align:left}
+.sitecard img,.hero-shot{width:100%;border-radius:8px;margin:4px 0;max-height:190px;object-fit:cover}
+.record{text-align:center}
+.record audio{display:block;width:100%;max-width:420px;margin:12px auto}
+.record input{display:block;margin:8px auto;max-width:95%}
+.cover{margin:auto;width:min(35%,150px);aspect-ratio:1;background:linear-gradient(140deg,#ff8751,#eb497f,#4041c8);border-radius:14px;display:grid;place-items:center}
+.cover i{width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,white 3%,#f67967 4% 28%,transparent 29%),repeating-radial-gradient(#121220 0 3px,#343149 4px 5px)}
+@container(max-width:650px){
+.os .padgrid>div{grid-template-columns:repeat(3,1fr);row-gap:16px}
+.os .dock :is(.about,.linkedin,.twitter,.mail,.git,.doc){display:none}
+.os .dock :is(button,a){width:9.1cqw;height:9.1cqw;border-radius:2cqw}
+.os .menubar{gap:5px}
+.os .menubar>b{display:none}
+}
+@media(prefers-reduced-motion:reduce){.os .sysveil *,.os .overview *,.os .managed{animation:none!important;transition:none!important}}

@@ -5,6 +5,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const edges = ['n', 'e', 's', 'w', 'ne', 'nw', 'sw', 'se']
 function defaults(name, W, H, mobile) {
   const [rw, rh, offset] = {
+    Safari:[.88,.95,.5], Music:[.63,.93,.4], 'System Settings':[.73,.93,.6],
     Notes: [0.82, 0.93, 0.6],
     Terminal: [0.85, 0.9, 0.5],
     Finder: [0.96, 0.97, 0.5],
@@ -20,6 +21,7 @@ function defaults(name, W, H, mobile) {
 }
 
 export default function AppWindow({
+  overview,
   win,
   stage,
   active,
@@ -142,8 +144,8 @@ export default function AppWindow({
         (minimized ? 'minimized ' : '') +
         (large ? 'expanded' : '')
       }
-      inert={!!minimized}
-      style={{ inset: 'auto', left: x, top: y, width: w, height: h, zIndex: z }}
+      inert={!!minimized||!!overview}
+      style={{ inset: 'auto', left: x, top: y, width: w, height: h, zIndex: z, ...(overview?{left:overview.x,top:overview.y,transformOrigin:"top left",transform:"scale("+Math.min(overview.w/w,overview.h/h)+")",visibility:"visible",opacity:1}: {}) }}
       onPointerDownCapture={() => {
         if (!active) focus(name)
       }}

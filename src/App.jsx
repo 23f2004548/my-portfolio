@@ -35,7 +35,7 @@ class RenderGuard extends Component {
   }
 }
 const choices = [
-  'help',
+  'help', 'launchpad','mission','settings','music','safari','lock',
   'sandbox',
   'notes',
   'spotlight',
@@ -63,6 +63,22 @@ const choices = [
 ]
 const phone = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 540px)')
 export default function App() {
+  const [panel,panelTo]=useState('Boot')
+  const [prefs,update]=useState(()=>{
+    try{return JSON.parse(localStorage.getItem('desk-options'))||{}}catch{return {}}
+  })
+  function configure(key,val){
+    const next={...prefs,[key]:val}
+    update(next)
+    try{localStorage.setItem('desk-options',JSON.stringify(next))}catch{}
+  }
+  function sound(on){audio(on);mute(!on)}
+  useEffect(()=>{
+    if(panel==='Boot'){
+      const id=setTimeout(()=>panelTo('Login'),prefs.still?50:1250)
+      return ()=>clearTimeout(id)
+    }
+  },[panel,prefs.still])
   const [windows, setWindows] = useState([{ name: 'Terminal' }]),
     [focus, setFocus] = useState(false),
     [flat, setFlat] = useState(false)
@@ -88,6 +104,7 @@ export default function App() {
   const app = front?.name || 'Desktop'
   const commandApp = app === 'Finder' || app === 'Terminal'
   function show(name, options) {
+    panelTo(null)
     setReading(false)
     setWindows((list) => [
       ...list.filter((w) => w.name !== name),
@@ -153,6 +170,8 @@ export default function App() {
     history.current.push(command)
     cursor.current = history.current.length
     let result = { command }
+    if(['launchpad','mission','lock'].includes(cmd)){zoom();panelTo(cmd==='lock'?'Login':cmd==='mission'?'Mission Control':'Launchpad');return}
+    if(['settings','safari','music'].includes(cmd))return open(cmd==='settings'?'System Settings':cmd==='safari'?'Safari':'Music')
     if (
       !commandApp ||
       reading ||
@@ -361,6 +380,10 @@ export default function App() {
   }, [focus, app, project, folder, flat, mobile, entries, reading])
   useEffect(() => {
     function listen(e) {
+      if(panel){
+        if(['Escape','Enter'].includes(e.key)&&e.target.tagName!=='BUTTON'){panelTo(null);zoom()}
+        return
+      }
       if (reading || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
       if (!commandApp && front) {
         if (e.key === 'Escape') backFrom(front)
@@ -402,6 +425,8 @@ export default function App() {
   }
   useEffect(() => {
     function shortcut(e) {
+      if(panel)return
+      if(!reading&&!spotlight&&(e.key==='F3'||e.key==='F4')){e.preventDefault();zoom();panelTo(e.key==='F3'?'Mission Control':'Launchpad');return}
       if ((e.metaKey || e.ctrlKey) && (e.code === 'Space' || e.key.toLowerCase() === 'k')) {
         e.preventDefault()
         e.stopImmediatePropagation()
@@ -412,7 +437,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', shortcut, true)
   })
   const state = {
-    spotlight, searchDesk, appearance, mode,
+    prefs,configure,panel,panelTo,muted,sound,spotlight, searchDesk, appearance, mode,
     app,
     flat,
     reading,
@@ -468,8 +493,7 @@ export default function App() {
             title={muted ? 'Turn audio on' : 'Mute audio'}
             aria-pressed={!muted}
             onClick={() => {
-              audio(muted)
-              mute(!muted)
+              sound(muted)
             }}
           >
             {muted ? <VolumeX /> : <Volume2 />}Audio {muted ? 'off' : 'on'}

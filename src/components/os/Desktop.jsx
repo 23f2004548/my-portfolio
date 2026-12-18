@@ -243,7 +243,15 @@ function Finder() {
 import './windows.css'
 import { Spotlight, Notes } from './DeskExtras'
 import './extras.css'
+import {Compass,Music2,Settings,LayoutGrid,PanelsTopLeft} from 'lucide-react'
+import {SystemApp,Overlay,useSky,tiles} from './SystemApps'
+import './system.css'
 const icons = [
+  ['Launchpad','launcher',LayoutGrid],
+  ['Safari','safari',Compass],
+  ['Music','player',Music2],
+  ['System Settings','settings',Settings],
+  ['Mission Control','mission',PanelsTopLeft],
   ['Finder', 'find', Finder],
   ['Terminal', 'term', Terminal],
   ['VS Code', 'code-dock', CodeMark],
@@ -272,7 +280,11 @@ export default function Desktop(s) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+  const sky=useSky(s.prefs.sky)
+  const overview=s.panel==='Mission Control'&&size?tiles(size,windows.length):null
   function dock(name) {
+    s.panelTo(null)
+    if(name==='Launchpad'||name==='Mission Control'){s.zoom();s.panelTo(name);return}
     if (name === 'About') return s.run('about')
     if (name === 'Résumé') return s.view('pdf', 'resume')
     if (name === 'Terminal' && s.mobile) return s.typeCommand()
@@ -286,8 +298,9 @@ export default function Desktop(s) {
   return (
     <section
       data-appearance={s.appearance}
+      data-still={s.prefs.still} data-bold={s.prefs.contrast} data-sky={sky}
       className={'os ' + (s.full ? 'standalone ' : '') + s.theme}
-      style={{ '--accent': themes[s.theme], ...s.displaySize }}
+      style={{ '--accent': s.prefs.accent||themes[s.theme], ...s.displaySize }}
       onClickCapture={(e) => {
         if (e.target.closest('.visitor-menu')) return
         if (
@@ -304,12 +317,12 @@ export default function Desktop(s) {
         if (!s.focus) s.zoom()
       }}
     >
-      <div className="menubar flex items-center">
+      <div className="menubar flex items-center" inert={!!s.panel&&!overview}>
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.3 1c0 2.8-2.3 5-4.9 5.1C12.2 3.5 14.6 1.2 17.3 1ZM20 8c-2.8-3.4-5.7-.9-8-.9-2.6 0-4.9-2.1-7.7.6-4.8 4.6 1 15.2 4.4 15.2 1.4 0 2.2-.9 3.9-.9s2.4.9 3.9.9c1.9-.1 3.8-3.4 4.6-5.5-3.5-1.3-4.9-6.4-1.1-9.4Z" />
         </svg>
         <b>{app === 'Desktop' ? 'Finder' : app}</b>
-        <span className="os-version">AI-OS v4.2</span>
+        <button className="os-tool" title="Mission Control" aria-label="Mission Control" onClick={()=>dock('Mission Control')}><PanelsTopLeft/></button>
         <div className="spacer flex-1" />
         <VisitorTotal />
         <BatteryFull />
@@ -323,10 +336,10 @@ export default function Desktop(s) {
       <div
         className="workspace"
         style={{ visibility: s.reading ? 'hidden' : undefined }}
-        inert={s.reading}
+        inert={s.reading||!!s.panel&&!overview}
       >
 
-        <div className="desk-area" ref={area}>
+        <div className="desk-area" ref={area} data-overview={!!overview}>
           {size &&
             icons.map(([name, , Icon]) => {
               const z = windows.findIndex((win) => win.name === name)
@@ -349,7 +362,7 @@ export default function Desktop(s) {
               return (
                 <AppWindow
                   key={name}
-                  stage={size}
+                  overview={overview?.[z]} stage={size}
                   win={win}
                   active={active}
                   z={z + 1}
@@ -360,6 +373,7 @@ export default function Desktop(s) {
                   back={viewer ? s.backFrom : null}
                 >
                   {(compact) =>
+                    ['Music','Safari','System Settings'].includes(name)? <SystemApp name={name} s={s} dock={dock}/> :
                     name === 'Terminal' ? (
                       <TerminalApp {...props} />
                     ) : name === 'Finder' ? (
@@ -375,9 +389,14 @@ export default function Desktop(s) {
                 </AppWindow>
               )
             })}
+          {overview && <div className="overview">
+            <button className="done" onClick={()=>s.panelTo(null)}>Mission Control · Done</button>
+            {!windows.length&&<p>No open windows</p>}
+            {windows.map((win,i)=>{const t=overview[i];return <button className="pick" key={win.name} style={{left:t.x,top:t.y,width:t.w,height:t.h}} onClick={()=>s.show(win.name)}><span>{win.name}{win.minimized?' · Minimized':''}</span></button>})}
+          </div>}
         </div>
         <div className="dock flex items-center">
-          {icons.map(([name, cls, Icon]) => {
+          {icons.filter(([n])=>!['Mission Control','About','Résumé'].includes(n)).map(([name, cls, Icon]) => {
             const entry = windows.find((w) => w.name === name)
             return (
               <button
@@ -399,6 +418,7 @@ export default function Desktop(s) {
         </div>
       </div>
       {s.reading && <ProjectReader key={s.project.slug} {...s} />}
+      {s.panel&& !overview && <Overlay icons={icons} dock={dock} s={s}/>}
       {s.spotlight && <Spotlight {...s} dock={dock}/>}
     </section>
   )
