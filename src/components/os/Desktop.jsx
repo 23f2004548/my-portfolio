@@ -249,8 +249,12 @@ import './extras.css'
 import {Compass,Music2,Settings,LayoutGrid,PanelsTopLeft} from 'lucide-react'
 import {SystemApp,Overlay,useSky,tiles} from './SystemApps'
 import './system.css'
+import {BriefcaseBusiness} from 'lucide-react'
+const Recruiter=lazy(()=>import('./Recruiter'))
+const Tour=lazy(()=>import('./Recruiter').then(m=>({default:m.Tour})))
 const icons = [
   ['Launchpad','launcher',LayoutGrid],
+  ['Recruiter','recruit-icon',BriefcaseBusiness],
   ['Safari','safari',Compass],
   ['Music','player',Music2],
   ['System Settings','settings',Settings],
@@ -320,7 +324,7 @@ export default function Desktop(s) {
         if (!s.focus) s.zoom()
       }}
     >
-      <div className="menubar flex items-center" inert={!!s.panel&&!overview}>
+      <div className="menubar flex items-center" inert={s.tour||!!s.panel&&!overview}>
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.3 1c0 2.8-2.3 5-4.9 5.1C12.2 3.5 14.6 1.2 17.3 1ZM20 8c-2.8-3.4-5.7-.9-8-.9-2.6 0-4.9-2.1-7.7.6-4.8 4.6 1 15.2 4.4 15.2 1.4 0 2.2-.9 3.9-.9s2.4.9 3.9.9c1.9-.1 3.8-3.4 4.6-5.5-3.5-1.3-4.9-6.4-1.1-9.4Z" />
         </svg>
@@ -339,7 +343,7 @@ export default function Desktop(s) {
       <div
         className="workspace"
         style={{ visibility: s.reading ? 'hidden' : undefined }}
-        inert={s.reading||!!s.panel&&!overview}
+        inert={s.tour||s.reading||!!s.panel&&!overview}
       >
 
         <div className="desk-area" ref={area} data-overview={!!overview}>
@@ -376,6 +380,7 @@ export default function Desktop(s) {
                   back={viewer ? s.backFrom : null}
                 >
                   {(compact) =>
+                    name==='Recruiter'? <Suspense fallback={<p role="status">Opening recruiter mode…</p>}><Recruiter s={s} tab={win.tab||'Overview'}/></Suspense> :
                     ['Music','Safari','System Settings'].includes(name)? <SystemApp name={name} s={s} dock={dock}/> :
                     name === 'Terminal' ? (
                       <TerminalApp {...props} />
@@ -427,6 +432,7 @@ export default function Desktop(s) {
       {s.reading && <Suspense fallback={<div className="sysveil" role="status">Opening {s.project.name}…</div>}><ProjectReader key={s.project.slug} {...s} /></Suspense>}
       {s.panel&& !overview && <Overlay icons={icons} dock={dock} s={s}/>}
       {s.spotlight && <Spotlight {...s} dock={dock}/>}
+      {s.tour&&<Suspense fallback={null}><Tour s={s}/></Suspense>}
     </section>
   )
 }

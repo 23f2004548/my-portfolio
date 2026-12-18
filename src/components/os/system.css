@@ -70,3 +70,12 @@
 .os .menubar>b{display:none}
 }
 @media(prefers-reduced-motion:reduce){.os .sysveil *,.os .overview *,.os .managed{animation:none!important;transition:none!important}}
+.os{container-type:inline-size}
+.os .recruit-icon{background:linear-gradient(140deg,#3dcda9,#006156)}
+.startup .start-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.os .startup .start-links button{background:#ffffff18;padding:7px 12px;color:white;border:1px solid #fff3;border-radius:20px}
+@container(max-width:650px){
+  .os .dock :is(.note-icon,.git,.twitter,.linkedin,.mail){display:none!important}
+  .os .dock :is(button,a){width:9cqw!important;height:9cqw!important}
+  .os .dock{gap:1cqw!important;padding-inline:1.5cqw!important}
+}

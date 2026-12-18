@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile, projects, labs } from '../../portfolioData'
 export const help = [
+  ['recruiter', 'One-page profile'],
+  ['interview', 'Ask about my work'],
+  ['timeline', 'Explore my career'],
+  ['tour', 'Narrated walkthrough'],
+  ['meet', 'Request an interview'],
   ['spotlight', 'Search this MacBook'],
   ['workspace', 'Temporary files · ls . / mkdir / touch / cat / mv / code'],
   ['sandbox', 'Temporary files in VS Code'],
@@ -154,7 +159,7 @@ export default function TerminalApp(s) {
   const shortcuts =
     s.mobile && !s.full
       ? ['help', 'projects', 'certs', 'resume']
-      : ['projects', 'certificates', 'resume', 'about', 'contact']
+      : ['projects', 'certificates', 'resume', 'recruiter', 'contact']
   useEffect(() => {
     const el = scroll.current
     const preview = s.mobile && !s.full && s.entries.length === 1 && s.entries[0].kind === 'intro'

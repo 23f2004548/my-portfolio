@@ -21,7 +21,8 @@ export function Overlay({icons,s,dock}){
     {s.panel==='Boot'?<><img src="./mark.svg" alt=""/><strong>Satyam Kumar</strong><i/></>:
     <><img className="portrait" src="./social/x-avatar.png" alt=""/><strong>Satyam Kumar</strong>
     <button onClick={enter}>Enter portfolio <ArrowRight size={17}/></button>
-    <button onClick={()=>s.explore('Projects')}>Browse projects</button></>}
+    <div className="start-links"><button onClick={()=>s.explore('Projects')}>Browse projects</button>
+    <button onClick={()=>s.recruit()}>Recruiter mode</button></div></>}
   </div>
   return <div className="sysveil padgrid" role="dialog" aria-label="Launchpad">
     <header><input placeholder="Search apps" aria-label="Search apps" value={q} onChange={e=>set(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&apps.length){e.stopPropagation();dock(apps[0][0])}}}/><button aria-label="Close Launchpad" onClick={enter}><X/></button></header>

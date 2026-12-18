@@ -38,7 +38,7 @@ const choices = [
   'help', 'launchpad','mission','settings','music','safari','lock',
   'sandbox',
   'notes',
-  'spotlight',
+  'spotlight', 'recruiter', 'interview', 'tour', 'timeline', 'meet',
   'projects',
   'about',
   'resume',
@@ -63,7 +63,19 @@ const choices = [
 ]
 const phone = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 540px)')
 export default function App() {
-  const [panel,panelTo]=useState('Boot')
+  const [tour,setTour]=useState(false)
+  const [panel,panelTo]=useState(()=>location.hash==='#recruiter'?null:'Boot')
+  function recruit(tab='Overview'){
+    input.current?.blur()
+    show('Recruiter',{tab})
+    zoom()
+  }
+  useEffect(()=>{
+    const route=()=>{if(location.hash==='#recruiter')recruit()}
+    route()
+    window.addEventListener('hashchange',route)
+    return ()=>window.removeEventListener('hashchange',route)
+  },[])
   const [prefs,update]=useState(()=>{
     try{return JSON.parse(localStorage.getItem('desk-options'))||{}}catch{return {}}
   })
@@ -170,6 +182,9 @@ export default function App() {
     history.current.push(command)
     cursor.current = history.current.length
     let result = { command }
+    const sections={recruiter:'Overview',interview:'Ask',timeline:'Timeline',meet:'Meet',schedule:'Meet'}
+    if(Object.hasOwn(sections,cmd))return recruit(sections[cmd])
+    if(cmd==='tour'){recruit();setTour(true);return}
     if(['launchpad','mission','lock'].includes(cmd)){zoom();panelTo(cmd==='lock'?'Login':cmd==='mission'?'Mission Control':'Launchpad');return}
     if(['settings','safari','music'].includes(cmd))return open(cmd==='settings'?'System Settings':cmd==='safari'?'Safari':'Music')
     if (
@@ -380,6 +395,7 @@ export default function App() {
   }, [focus, app, project, folder, flat, mobile, entries, reading])
   useEffect(() => {
     function listen(e) {
+      if(tour){if(e.key==='Escape')setTour(false);return}
       if(panel){
         if(['Escape','Enter'].includes(e.key)&&e.target.tagName!=='BUTTON'){panelTo(null);zoom()}
         return
@@ -425,6 +441,7 @@ export default function App() {
   }
   useEffect(() => {
     function shortcut(e) {
+      if(tour)return
       if(panel)return
       if(!reading&&!spotlight&&(e.key==='F3'||e.key==='F4')){e.preventDefault();zoom();panelTo(e.key==='F3'?'Mission Control':'Launchpad');return}
       if ((e.metaKey || e.ctrlKey) && (e.code === 'Space' || e.key.toLowerCase() === 'k')) {
@@ -437,6 +454,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', shortcut, true)
   })
   const state = {
+    recruit,tour,setTour,
     prefs,configure,panel,panelTo,muted,sound,spotlight, searchDesk, appearance, mode,
     app,
     flat,

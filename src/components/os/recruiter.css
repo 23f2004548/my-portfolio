@@ -1,0 +1,80 @@
+.os .rc{--ink:#162e35;--sub:#51636a;--green:#006956;--line:#dbe3df;--tint:#e5f4ec;--canvas:#fcfcf9;color:var(--ink);background:var(--canvas);font:15px/1.5 Inter,system-ui,sans-serif;flex:1;min-height:0;display:flex;flex-direction:column;container-type:inline-size;text-align:left}
+.os[data-appearance=dark] .rc{--ink:#f5faf9;--sub:#bbc9c6;--green:#7ee7c7;--line:#3c514d;--tint:#193f36;--canvas:#152223}
+.os[data-bold=true] .rc{--ink:black;--sub:black;--green:#00543f;--canvas:white;--tint:#e0fff1;--line:black}
+.rc svg,.rc-tour svg{width:17px;height:17px;flex:none}
+.rc button,.rc a,.rc-tour button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;cursor:pointer;transition:background .15s}
+.rc button:focus-visible,.rc a:focus-visible,.rc summary:focus-visible,.rc-tour button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.rc button:disabled,.rc-tour button:disabled{opacity:.45;cursor:default}
+.rc nav{display:flex;gap:16px;border-bottom:1px solid var(--line);padding:0 5%;flex:none}
+.rc nav button{font-size:14px;color:var(--sub);padding:12px 4px;border-bottom:3px solid transparent}
+.rc nav [aria-current=page]{color:var(--green);border-color:var(--green)}
+.rc-content{flex:1;overflow:auto;min-height:0;overscroll-behavior:contain}
+.rc-content[hidden]{display:none}
+.rc-pane{padding:24px 5% 32px;max-width:940px;margin:auto}
+.rc small{font-size:11px;color:var(--green);letter-spacing:.1em;font-weight:750}
+.rc-id{display:flex;align-items:center;gap:18px}
+.rc-id img{height:75px;width:75px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px var(--tint)}
+.rc h1{font:600 clamp(27px,5cqw,44px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:3px 0}
+.rc p{color:var(--sub);margin:0;overflow-wrap:anywhere}
+.rc-hero>p,.rc-pane>p{margin:12px 0}
+.rc-actions,.rc-filters{display:flex;flex-wrap:wrap;gap:7px}
+.rc-actions button,.rc-actions a,.rc-filters button,.rc button.primary{padding:8px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;min-height:36px}
+.rc .rc-actions :is(button,a):hover,.rc-filters button:is(:hover,[aria-pressed=true]),.rc-project:hover,.rc-stats button:hover{background:var(--tint);color:var(--green)}
+.rc .primary,.rc a.primary{background:var(--green);color:var(--canvas)}
+.rc-stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border-block:1px solid var(--line)}
+.rc-stats button{padding:14px 10px;align-items:flex-start;justify-content:flex-start;flex-direction:column;text-align:left;font-size:13px;gap:0;font-weight:500}
+.rc-stats strong{font-size:clamp(22px,4.5cqw,32px);letter-spacing:-.04em;color:var(--green)}
+.rc h2{margin:18px 0 10px;font-size:20px;line-height:1.22;letter-spacing:-.025em;font-weight:700}
+.rc .rc-project{width:100%;text-align:left;border-bottom:1px solid var(--line);padding:12px 4px;gap:14px;justify-content:flex-start}
+.rc-project span{flex:1}
+.rc-project p{font-size:14px;font-weight:400}
+.rc .rc-link{font-size:13px;color:var(--green);margin-top:8px}
+.rc-line{margin-left:6px;border-left:1px solid var(--line);padding-left:22px;margin-top:20px}
+.rc-line li{position:relative;margin-bottom:16px}
+.rc-line li:before{content:"";position:absolute;left:-27px;top:9px;width:9px;height:9px;background:var(--green);border-radius:50%;box-shadow:0 0 0 4px var(--tint)}
+.rc-line details{border-bottom:1px solid var(--line);padding-bottom:12px}
+.rc-line summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr auto}
+.rc-line summary small{grid-column:1/-1;letter-spacing:.04em}
+.rc-line [open] summary svg{transform:rotate(90deg)}
+.rc-line details p{margin-top:6px}
+.rc-chat{display:flex;flex-direction:column;height:100%;padding:14px 4%;gap:10px}
+.rc-log{flex:1;overflow:auto;overscroll-behavior:contain;padding-right:6px;min-height:110px}
+.rc-chat h2,.rc-meeting h2{margin-top:5px}
+.rc-q,.rc-a{max-width:92%;margin-top:12px;padding:10px 14px;border-radius:12px;width:fit-content;overflow-wrap:anywhere}
+.rc-q{margin-left:auto;color:var(--canvas);background:var(--green)}
+.rc-a{background:var(--tint)}
+.rc-a p{color:var(--ink)}
+.rc-chat form{display:flex;gap:6px}
+.rc-chat .rc-filters{flex-wrap:nowrap;overflow:auto;flex:none;padding-bottom:3px;scrollbar-width:thin}
+.rc-chat .rc-filters button{font-size:12px;white-space:nowrap}
+.rc :is(input,select,textarea){color:var(--ink);background:var(--canvas);border-radius:8px;border:1px solid var(--line);padding:9px;width:100%;min-width:0;font-size:15px;outline-color:var(--green)}
+.rc-meeting form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.rc-meeting label{font-weight:600;font-size:13px;min-width:0}
+.rc-meeting :is(input,select,textarea){display:block;margin-top:4px;font-weight:400}
+.rc-meeting .wide{grid-column:1/-1}
+.rc-meeting pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border-radius:10px;background:var(--tint)}
+.rc-meeting .rc-actions{margin:15px 0}
+.os .rc-tour{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);z-index:5000;width:96%;max-width:1020px;background:#092c2bf7;color:white;border-radius:17px;border:1px solid #90fbe84a;box-shadow:0 8px 26px #09152055;padding:12px 18px;display:flex;align-items:center;gap:15px;font:14px/1.36 system-ui}
+.rc-tour strong{color:#98f1d8}
+.rc-tour p{margin:3px 0}
+.rc-tour footer{display:flex;gap:5px;flex:none}
+.rc-tour button{border-radius:10px;background:#ffffff1f;padding:9px;min-height:36px}
+.rc-tour button:hover{background:#ffffff36}
+@container(max-width:550px){
+.rc nav{justify-content:space-around;gap:3px;padding:0 2%}
+.rc nav button{font-size:13px}
+.rc-pane{padding:16px 4%}
+.rc-id{gap:10px}
+.rc-id img{width:49px;height:49px}
+.rc-id p,.rc-stats button{font-size:12px}
+.rc-stats button{padding:10px 4px}
+.rc-id small{font-size:9px}
+.rc-actions button,.rc-actions a{padding:8px}
+.rc-meeting form{grid-template-columns:minmax(0,1fr)}
+.rc-chat .rc-filters{flex-wrap:wrap;gap:4px}
+.rc-chat .rc-filters button{min-height:28px;padding:4px 7px;white-space:normal}
+}
+@container(max-width:740px){
+.os .rc-tour{flex-direction:column;padding:10px 14px;gap:6px;font-size:13px}
+.rc-tour footer{width:100%;justify-content:space-between}
+}
