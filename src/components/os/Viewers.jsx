@@ -1,4 +1,6 @@
-import Workbench from './Sandbox'
+import {lazy,Suspense} from 'react'
+import {PageImage,useSmall,warm} from './media'
+const Workbench=lazy(()=>import('./Sandbox'))
 import Examples from './Examples'
 import { memo, useState, useEffect, useRef } from 'react'
 import {
@@ -325,6 +327,7 @@ function Workspace({ id, mobile, sources }) {
   )
 }
 function Pdf({ id, mobile, active }) {
+  const thumbs=useSmall()
   const [doc, setDoc] = useState(documents.find((d) => d.id === id)),
     [page, go] = useState(1),
     [zoom, scale] = useState(100),
@@ -407,19 +410,16 @@ function Pdf({ id, mobile, active }) {
                   if (mobile) toggle(false)
                 }}
               >
-                <img src={preview(i + 1)} loading="lazy" alt="" />
+                <img src={thumbs[doc.id+'-'+(i+1)] || (library[doc.id+'-'+(i+1)+'.webp']?preview(i+1):undefined)} width="100" height={doc.pages>1?141:74} decoding="async" loading="lazy" alt="" onPointerEnter={()=>warm(preview(i+1))}/>
                 {i + 1}
               </button>
             ))}
           </aside>
         )}
         <div className="paper-scroll" key={doc.id + page} tabIndex={0}>
-          <img
-            className="paper"
-            src={preview(page)}
-            alt={doc.name + ', page ' + page + ' of ' + doc.pages}
-            style={{ width: zoom + '%' }}
-          />
+          <PageImage src={preview(page)} zoom={zoom} mini={thumbs[doc.id+'-'+page]}
+            label={doc.name+', page '+page+' of '+doc.pages} download={url}
+            next={active&&page<doc.pages?preview(page+1):null}/>
         </div>
       </div>
     </div>
@@ -428,10 +428,10 @@ function Pdf({ id, mobile, active }) {
 export const Viewer = memo(function Viewer({ win, active, compact }) {
   const Pane = win.name === 'VS Code' ? Code : Pdf
   return (
-    <section className="viewer">
+    <section className="viewer"><Suspense fallback={<p role="status">Opening editor…</p>}>
       {win.name==='VS Code' ? <Workbench key={win.version} source={win.id!=='temporary'}>
         <Code id={win.id==='temporary'?'linuxmaster':win.id} mobile={compact} active={active}/>
       </Workbench> : <Pane key={win.version} id={win.id} mobile={compact} active={active} />}
-    </section>
+    </Suspense></section>
   )
 })

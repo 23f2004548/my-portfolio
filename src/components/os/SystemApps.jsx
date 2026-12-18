@@ -1,3 +1,4 @@
+import {Poster} from './media'
 import {useState,useEffect} from 'react'
 import {ChevronLeft,ChevronRight,House,ArrowUpRight,Lock,ArrowRight,X} from 'lucide-react'
 import {profile,projects} from '../../portfolioData'
@@ -62,10 +63,10 @@ function Browser({s,dock}){
       <select aria-label="Portfolio sites" value={page} onChange={e=>visit(e.target.value)}>{list[i]==='Live'&&<option>Live</option>}{['Home',...Object.keys(links),...projects.map(p=>p.name)].map(n=><option key={n} value={n}>{n==='Home'?'Favorites':links[n]||n}</option>)}</select>
     </header>
     {page==='Home'?<article><h2>Favorites</h2>{Object.keys(links).map(n=><button key={n} onClick={()=>visit(n)}>{n} ↗</button>)}
-    <h2>Project previews</h2>{projects.map(p=><button className="sitecard" key={p.slug} onClick={()=>visit(p.name)}><img src={'./films/'+p.slug+'.jpg'} alt=""/>{p.name}</button>)}</article>:
+    <h2>Project previews</h2>{projects.map(p=><button className="sitecard" key={p.slug} onClick={()=>visit(p.name)}><Poster slug={p.slug}/>{p.name}</button>)}</article>:
     page==='Live'?<iframe title="LinuxMaster website" src="https://quiz-iitm.vercel.app" sandbox="allow-scripts allow-forms allow-same-origin" referrerPolicy="no-referrer"/>:
     <article><small>PORTFOLIO PREVIEW</small><h2>{page}</h2>
-    {item&&<img className="hero-shot" src={'./films/'+item.slug+'.jpg'} alt=""/>}
+    {item&&<Poster className="hero-shot" slug={item.slug}/>}
     <p>{item?.details||profile.bio}</p>
     <button onClick={()=>item?s.open('Finder',item):dock(page)}>{item?'Read case study':'View '+page+' profile'}</button>
     {url==='https://quiz-iitm.vercel.app'&&<button onClick={()=>visit('Live')}>Open in Safari</button>}

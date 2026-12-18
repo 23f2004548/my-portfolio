@@ -23,8 +23,7 @@ import './reader.css'
 import { CodeMark, PdfMark } from './Viewers'
 import BdmReport, { BdmBlock } from './BdmReport'
 
-const films = JSON.parse(document.getElementById('film-data')?.textContent || '{}')
-const asset = (name) => films[name] || './films/' + name
+import {film as asset,useSmall} from './media'
 
 // Start frames of the narration takes in the 24 fps BDM film.
 const narration = [
@@ -55,6 +54,15 @@ const narration = [
 ]
 
 function Movie({ project, expanded, onExpand }) {
+  const mini=useSmall()[project.slug]
+  const [sharp,ready]=useState(false)
+  useEffect(()=>{
+    const img=new Image()
+    img.fetchPriority='high'
+    img.onload=()=>ready(true)
+    img.src=asset(project.slug+'.jpg')
+    return ()=>{img.onload=null}
+  },[project.slug])
   const video = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
@@ -95,9 +103,9 @@ function Movie({ project, expanded, onExpand }) {
             onTimeUpdate={(e) => setElapsed(e.currentTarget.currentTime)}
             onPause={() => setPlaying(false)}
             onClick={toggle}
-            preload="metadata"
+            preload="none"
             aria-label={project.name + ' — ' + desc}
-            poster={asset(project.slug + '.jpg')}
+            poster={sharp||!mini?asset(project.slug+'.jpg'):mini}
             src={asset(project.slug + '.webm')}
             onPlay={() => {
               setStarted(true)

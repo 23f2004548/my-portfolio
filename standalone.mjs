@@ -37,6 +37,7 @@ for (const name of files.filter((x) => /\.woff2?$/.test(x)).sort((a, b) => b.len
 css = css.replaceAll('../waves.svg', data('waves.svg'))
 html = html
   .replace('./mark.svg', data('mark.svg'))
+  .replace('./social/x-avatar.png', data('social/x-avatar.png'))
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script type="module"[^>]*><\/script>/, () => '<script type="module">' + js + '</script>')
 const films = Object.fromEntries(readdirSync('dist/films').map((file) => [file, data('films/' + file)]))

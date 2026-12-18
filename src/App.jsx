@@ -75,7 +75,7 @@ export default function App() {
   function sound(on){audio(on);mute(!on)}
   useEffect(()=>{
     if(panel==='Boot'){
-      const id=setTimeout(()=>panelTo('Login'),prefs.still?50:1250)
+      const id=setTimeout(()=>panelTo('Login'),prefs.still?50:550)
       return ()=>clearTimeout(id)
     }
   },[panel,prefs.still])

@@ -4,5 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: './',
-  build: { chunkSizeWarningLimit: 1300 },
+  build: {
+    chunkSizeWarningLimit: 1300,
+    ...(process.argv.includes('standalone') ? {cssCodeSplit:false,rolldownOptions:{output:{codeSplitting:false}}} : {}),
+  },
 })

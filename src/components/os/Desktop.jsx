@@ -18,7 +18,10 @@ import {
 import AppWindow from './AppWindow'
 import Social from './Social'
 import FinderApp from './FinderApp'
-import ProjectReader from './ProjectReader'
+import {lazy,Suspense} from 'react'
+import {warm} from './media'
+const loadReader=()=>import('./ProjectReader')
+const ProjectReader=lazy(loadReader)
 import TerminalApp from './TerminalApp'
 import { CodeMark, PdfMark, Viewer } from './Viewers'
 import { profile, themes } from '../../portfolioData'
@@ -406,6 +409,10 @@ export default function Desktop(s) {
                 title={entry?.minimized ? 'Restore ' + name : name}
                 data-status={entry?.minimized ? 'minimized' : entry ? 'open' : undefined}
                 className={cls}
+                onPointerEnter={()=>{
+                  if(name==='PDF Reader')warm('./library/resume-1.webp')
+                  if(name==='Finder')loadReader().catch(()=>{})
+                }}
                 onClick={() => dock(name)}
               >
                 <Icon />
@@ -417,7 +424,7 @@ export default function Desktop(s) {
           </a>
         </div>
       </div>
-      {s.reading && <ProjectReader key={s.project.slug} {...s} />}
+      {s.reading && <Suspense fallback={<div className="sysveil" role="status">Opening {s.project.name}…</div>}><ProjectReader key={s.project.slug} {...s} /></Suspense>}
       {s.panel&& !overview && <Overlay icons={icons} dock={dock} s={s}/>}
       {s.spotlight && <Spotlight {...s} dock={dock}/>}
     </section>

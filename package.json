@@ -7,7 +7,7 @@
     "dev": "vite --configLoader native",
     "build": "vite build --configLoader native",
     "preview": "vite preview --configLoader native",
-    "standalone": "npm run build && node standalone.mjs"
+    "standalone": "npm run build -- --mode standalone && node standalone.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",

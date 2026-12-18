@@ -1,6 +1,6 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import { useRef, useLayoutEffect } from 'react'
+import { useRef, useLayoutEffect, useState, useEffect } from 'react'
 import * as T from 'three'
 import gsap from 'gsap'
 import MacBook, { screen, tilt } from './MacBook'
@@ -11,7 +11,7 @@ import Studio from './Studio'
 import { themes } from '../../portfolioData'
 
 function Rig({ focus, mobile, projecting, panelHeight }) {
-  const { camera, size } = useThree()
+  const { camera, size, invalidate } = useThree()
   const controls = useRef(),
     first = useRef(true)
   useLayoutEffect(() => {
@@ -42,7 +42,7 @@ function Rig({ focus, mobile, projecting, panelHeight }) {
     dest.multiplyScalar(dist).add(target)
     const cfg = {
       duration:
-        first.current || mobile || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.03,
+        first.current || mobile || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.48,
       ease: 'power3.inOut',
     }
     const orbit = controls.current
@@ -52,6 +52,7 @@ function Rig({ focus, mobile, projecting, panelHeight }) {
       onUpdate: () => {
         camera.lookAt(orbit.target)
         camera.updateMatrixWorld()
+        invalidate()
       },
       onComplete: () => {
         orbit.minDistance = focus ? 0 : dist * 0.68
@@ -98,14 +99,22 @@ function Laptop({ state, holo }) {
   )
 }
 export default function Scene({ state, holo }) {
+  const [hidden,setHidden]=useState(document.hidden)
+  useEffect(()=>{
+    const update=()=>setHidden(document.hidden)
+    document.addEventListener('visibilitychange',update)
+    return ()=>document.removeEventListener('visibilitychange',update)
+  },[])
+  // Camera tween invalidates frames explicitly. The focused DOM desktop can then paint independently.
+  const idle=state.focus||state.prefs.still||!!state.panel
   const tint = state.theme === 'cyber' ? state.project?.color || '#9774ff' : themes[state.theme]
   return (
     <Canvas
       className="studio"
-      frameloop={state.full ? 'never' : 'always'}
+      frameloop={state.full || hidden ? 'never' : idle ? 'demand' : 'always'}
       style={state.full ? { visibility: 'hidden', pointerEvents: 'none', height: '100dvh' } : undefined}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
-      dpr={[1, state.mobile ? 1.35 : 1.65]}
+      dpr={[1, state.mobile ? 1 : 1.35]}
       camera={{ fov: 15, near: 0.1, far: 240, position: [0.78, 6.55, 23.7] }}
       onCreated={({ gl }) => gl.setClearColor('#0d0a19')}
     >
