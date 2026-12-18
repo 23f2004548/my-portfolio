@@ -1,3 +1,4 @@
+import { command as workspaceCommand } from './components/os/drive'
 import { Component, useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import {
@@ -158,7 +159,15 @@ export default function App() {
       ['ask', 'neofetch', 'clear', 'theme', 'gravity', 'visualize'].includes(cmd)
     )
       show('Terminal')
+    if (/^(mkdir|touch|mv|pwd|cat|code|echo|cd|ls)(\s|$)/i.test(command) && !/^cd (projects|about|certificates|lab)$/i.test(command) && command!=='ls') {
+      result.text=workspaceCommand(command,()=>view('code','temporary'))
+      setEntries(prev=>[...prev.slice(-99),result])
+      return
+    }
     switch (cmd) {
+      case 'workspace':
+        explore('Workspace')
+        break
       case 'sandbox':
         view('code','temporary')
         break

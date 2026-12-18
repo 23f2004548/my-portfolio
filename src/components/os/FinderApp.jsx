@@ -1,3 +1,4 @@
+import { Explorer } from './DevTools'
 import { useState } from 'react'
 import {
   BriefcaseBusiness,
@@ -33,6 +34,7 @@ import './workspace.css'
 
 const launchers = [
   ['Projects', BriefcaseBusiness, 'folder'],
+  ['Workspace', FolderOpen, 'folder'],
   ['AI Lab', FlaskConical, 'folder'],
   ['Documents', FileText, 'folder'],
   ['Certificates', Award, 'folder'],
@@ -324,7 +326,7 @@ export default function FinderApp(s) {
             </div>
           )}
           <div className="file-scroll">
-            {collection ? (
+            {folder==='Workspace'?<Explorer launch={()=>view('code','temporary')}/>:collection ? (
               <div className={'file-list ' + (grid ? 'icon-view' : '')}>
                 {results.map((item, i) =>
                   item.pages ? (

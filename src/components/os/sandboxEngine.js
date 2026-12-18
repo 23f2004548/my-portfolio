@@ -50,7 +50,29 @@ const text=async url=>{
 }
 export async function kernel(mode,frame) {
   let script
-  if(shells.includes(mode))script=await text(shell)
+  if(mode==='Jupyter-style notebook')script=`
+    const base='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'
+    let ready
+    onmessage=async ({data:{code}})=>{
+      try{
+        ready??=(async()=>{
+          importScripts(base+'pyodide.js')
+          const py=await loadPyodide({indexURL:base})
+          await py.loadPackage(['numpy','pandas'])
+          py.runPython("import json\\ndef chart(labels, values):\\n    print('::CHART::'+json.dumps([list(map(str,labels)),list(map(float,values))]))")
+          return py
+        })()
+        const py=await ready
+        let out=''
+        const log=s=>{if(out.length<20000)out+=s+'\\n'}
+        py.setStdout({batched:log});py.setStderr({batched:log})
+        const value=await py.runPythonAsync(code)
+        if(value!=null)log(String(value))
+        value?.destroy?.()
+        postMessage(out||'Done')
+      }catch(e){postMessage(String(e))}
+    }`
+  else if(shells.includes(mode))script=await text(shell)
   else if(mode==='JavaScript')script=`
     onmessage=async ({data:{code}})=>{
       let log=''

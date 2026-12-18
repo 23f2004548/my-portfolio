@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { profile, projects, labs } from '../../portfolioData'
 export const help = [
   ['spotlight', 'Search this MacBook'],
+  ['workspace', 'Temporary files · ls . / mkdir / touch / cat / mv / code'],
   ['sandbox', 'Temporary files in VS Code'],
   ['notes', 'Articles and learning journal'],
   ['about', 'Bio & background'],

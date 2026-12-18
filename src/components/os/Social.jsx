@@ -1,3 +1,4 @@
+import { Activity,Repo } from './GitBrowser'
 import { useState, useEffect } from 'react'
 import {
   ArrowUpRight,
@@ -77,6 +78,8 @@ function Repositories() {
       .catch(() => {})
     return () => abort.abort()
   }, [])
+  const [chosen,choose]=useState('')
+  if(chosen)return <Repo name={chosen} back={()=>choose('')}/>
   const rank = (name) => (featured.includes(name) ? featured.indexOf(name) : featured.length)
   const matching = repos
     .filter((repo) =>
@@ -87,7 +90,7 @@ function Repositories() {
     )
     .sort((a, b) => rank(a.name) - rank(b.name))
   return (
-    <div className="repo-block">
+    <div className="repo-block"><Activity/>
       <div className="repo-title">
         <h2>
           Public repositories <small>{repos.length}</small>
@@ -107,6 +110,7 @@ function Repositories() {
       <div className="repo-grid">
         {matching.map((repo) => (
           <a
+            onClick={e=>{e.preventDefault();choose(repo.name);e.currentTarget.closest('.social')?.scrollTo(0,0)}}
             key={repo.name}
             target="_blank"
             rel="noreferrer"

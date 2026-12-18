@@ -1,80 +1,67 @@
+import {useDrive,create,openFile,closeTab,changeFile,extension,types,book,html,leaf} from './drive'
+import {Pad,Preview,Explorer,Console,Markdown,Result} from './DevTools'
 import { useEffect, useRef, useState } from 'react'
 import { Play, Square, RotateCcw, Plus, Download } from 'lucide-react'
 import { starters, shells, compilers, compile, kernel, frameDoc } from './sandboxEngine'
 import './sandbox.css'
 
-const book='Jupyter-style notebook'
-const html='HTML / CSS'
-const initial=['sales = [160989, 141745, 171193]\nprint(sum(sales))','print("Best month:", max(sales))']
-const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">'
-function download(cells){
+function download(cells,markdown){
   const data={nbformat:4,nbformat_minor:4,metadata:{kernelspec:{name:'python3',display_name:'Python 3',language:'python'}},
-    cells:cells.map(source=>({cell_type:'code',metadata:{},source,outputs:[],execution_count:null}))}
+    cells:cells.map((source,i)=>markdown[i]?{cell_type:'markdown',metadata:{},source}:{cell_type:'code',metadata:{},source,outputs:[],execution_count:null})}
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
   a.download='portfolio.ipynb'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-const types={py:'Python',js:'JavaScript',html,css:html,ipynb:book,sql:'SQL',java:'Java',rs:'Rust',c:'C',cpp:'C++',sol:'Solidity',sh:'Ubuntu',bash:'Git Bash',kali:'Kali'}
-const extension=name=>name.split('.').pop().toLowerCase()
-const session={files:[{name:'main.py',mode:'Python',text:starters.Python}],current:'main.py'}
-
 export default function Workbench({source,children}) {
   const [project,browse]=useState(source)
-  const [files,list]=useState(session.files)
-  const [current,select]=useState(session.current)
+  const {files,current,tabs}=useDrive()
+  const [tree,showTree]=useState(false)
+  const [consoleOpen,showConsole]=useState(false)
+  const [live,setLive]=useState(false)
   const [creating,form]=useState(false)
   const [name,type]=useState('')
   const [error,warn]=useState('')
   const file=files.find(f=>f.name===current)
   function open(next){
-    session.current=next
-    select(next)
-    browse(false)
-    form(false)
+    openFile(next);browse(false);form(false);showTree(false)
   }
-  function create(e){
+  function submit(e){
     e.preventDefault()
-    const filename=name.trim(),ext=extension(filename)
-    if(!/^[\w-][\w .-]*\.\w+$/.test(filename)||!Object.hasOwn(types,ext))return warn('Use a filename with a supported extension.')
-    if(files.some(f=>f.name.toLowerCase()===filename.toLowerCase()))return warn('That file already exists.')
-    const mode=types[ext]
-    const text=ext==='css'?'body { background: lavender; color: midnightblue; }':mode===book?'':starters[mode]
-    session.files=[...files,{name:filename,mode,text,cells:[...initial]}]
-    list(session.files)
-    open(filename)
-    type('')
+    try{open(create(name));type('')}catch(e){warn(e.message)}
   }
-  function change(values){
-    session.files=files.map(f=>f===file?{...f,...values}:f)
-    list(session.files)
-  }
+  function change(values){changeFile(current,values)}
   useEffect(()=>{const strip=document.querySelector('.file-strip');if(strip)strip.scrollLeft=strip.querySelector('[aria-current=true]')?.offsetLeft||0},[current])
   return <div className="workbench" onKeyDown={e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault()
   }}>
     <nav>
+      <button aria-label="Workspace explorer" title="Explorer" onClick={()=>{browse(false);showTree(!tree)}}>☰</button>
       <button aria-pressed={!project} onClick={()=>browse(false)}>My files</button>
       <button aria-pressed={project} onClick={()=>{form(false);browse(true)}}>Projects</button>
+      <button aria-label="Integrated terminal" title="Terminal" aria-pressed={consoleOpen} onClick={()=>{browse(false);showConsole(!consoleOpen)}}>&gt;_</button>
       <button onClick={()=>{warn('');form(true)}}><Plus size={15}/>New file</button>
     </nav>
-    {creating && <form onSubmit={create}>
+    {creating && <form onSubmit={submit}>
       <div><input autoFocus aria-label="File name" maxLength={68} placeholder="hello.py" value={name} onChange={e=>{type(e.target.value);warn('')}}/>
       <button>Create</button><button type="button" onClick={()=>form(false)}>Cancel</button></div>
       <small>{error || 'Choose a runtime by extension. Files disappear on refresh.'}</small>
       <div className="extensions">{Object.keys(types).map(ext=><button key={ext} type="button" title={types[ext]} onClick={()=>type((name.replace(/\.[^.]*$/,'')|| (ext==='java'?'Main':'example'))+'.'+ext)}>.{ext}</button>)}</div>
     </form>}
     {project?children:<>
-      <div className="file-strip"><select aria-label="Temporary file explorer" value={current} onChange={e=>open(e.target.value)}>{files.map(f=><option key={f.name}>{f.name}</option>)}</select>{files.map(f=><button key={f.name} aria-current={f===file} onClick={()=>open(f.name)}>{f.name}</button>)}</div>
-      <Editor key={current} file={file} files={files} change={change}/>
+      <div className="file-strip"><select aria-label="Temporary file explorer" value={current} onChange={e=>open(e.target.value)}>{files.filter(f=>!f.folder).map(f=><option key={f.name}>{f.name}</option>)}</select>{tabs.map(t=><div key={t}><button aria-current={t===current} title={t} onClick={()=>open(t)}>{leaf(t)}</button><button aria-label={'Close '+t} onClick={()=>closeTab(t)}>×</button></div>)}</div>
+      {tree&&<Explorer launch={()=>showTree(false)}/>}
+      {file?<Editor key={current} file={file} files={files} change={change} live={live} setLive={setLive}/>:<button onClick={()=>showTree(true)}>Browse workspace</button>}
+      {consoleOpen&&<Console/>}
       <footer>Temporary files · Cleared on refresh</footer>
     </>}
   </div>
 }
 
-function Editor({file,files,change}) {
-  const {mode,text,cells}=file
+function Editor({file,files,change,live,setLive}) {
+  const {mode,text,cells,markdown}=file
+  const web=mode===html||mode==='JavaScript'
   const edit=cells=>change({cells})
   const [output,display]=useState({})
   const [busy,working]=useState(false)
@@ -98,16 +85,14 @@ function Editor({file,files,change}) {
       if(work.signal.aborted)return
       reset()
       display({[indices[0]]:'Time limit reached. Session reset.'})
-    },30000)
+    },notebook?120000:30000)
     try {
       for(const i of indices){
+        if(notebook&&markdown[i])continue
         const code=notebook?cells[i]:text
         let value
         if(remote)value=await compile(mode,code,work.signal)
-        else if(mode===html){
-          const page=files.find(f=>extension(f.name)==='html')?.text || '<h1>CSS preview</h1><p>Style this paragraph.</p>'
-          value=extension(file.name)==='css'?page+'<style>'+code+'</style>':code+files.filter(f=>extension(f.name)==='css').map(f=>'<style>'+f.text+'</style>').join('')
-        }
+        else if(mode===html){setLive(true);return}
         else {
           runtime.current ??=kernel(mode,host.current)
           const execute=await runtime.current
@@ -129,27 +114,30 @@ function Editor({file,files,change}) {
   }
   const action=remote?(mode==='Solidity'?'Send & compile':'Send & run'):mode===html?'Preview':notebook?'Run all':'Run'
   return <div className="sb">
-    <iframe hidden key={revision} ref={host} title="Isolated runtime" sandbox="allow-scripts" srcDoc={frameDoc}/>
+    <iframe hidden key={revision} ref={host} title="Isolated runtime" sandbox="allow-scripts" srcDoc={notebook?frameDoc.replace("connect-src 'none'","connect-src https://cdn.jsdelivr.net").replace("blob:; worker","blob: https://cdn.jsdelivr.net; worker"):frameDoc}/>
     <div className="sb-bar">
       <strong>{extension(file.name)==='css'?'CSS':mode}</strong>
       <button title="Reset runtime and output" aria-label="Reset runtime" onClick={reset}><RotateCcw/></button>
-      {busy?<button onClick={reset}><Square/> Stop</button>:<button className="sb-go" onClick={()=>run(notebook?cells.map((_,i)=>i):[0])}><Play/>{action}</button>}
+      {web&&<button aria-pressed={live} onClick={()=>setLive(!live)}>{live?'Hide live':'Live'}</button>}
+      {!['Markdown','Text'].includes(mode)&&(busy?<button onClick={reset}><Square/> Stop</button>:<button className="sb-go" onClick={()=>run(notebook?cells.map((_,i)=>i):[0])}><Play/>{action}</button>)}
     </div>
     <div className="sb-page" key={mode}>
       <p>{remote?'Sends this code to Compiler Explorer (godbolt.org). Use public examples only. '+(mode==='Solidity'?'EVM assembly only. No deployment.':''):
         shell?'Local Bash practice · temporary files, no network or full OS. '+(mode==='Git Bash'?'Simulated Git supports init, status, add ., commit -m and log.':'Try pwd, ls, cat sales.csv or grep.'):
-        notebook?'Python cells share variables. Run in order or use Shift + Enter. Export to open in Jupyter.':
-        mode===html?'HTML previews include all CSS files. CSS previews use the first HTML file. Scripts and external resources are disabled.':
+        notebook?'Pyodide · NumPy and pandas download on first run. Use chart(labels, values) for interactive bars.':
+        web?'Live combines HTML, CSS and JavaScript in the same folder.':mode==='Text'||mode==='Markdown'?'Temporary document':
         mode==='SQL'?'Local SQLite · first 200 rows per result.':'Local worker · '+(mode==='Python'?'Skulpt Python subset. Use print() for output.':'Use console.log() for output.')}</p>
       {notebook&&<div className="sb-actions"><button onClick={()=>edit([...cells,''])}><Plus/> Cell</button>
-        <button onClick={()=>download(cells)}><Download/> .ipynb</button></div>}
+        <button onClick={()=>change({cells:[...cells,'# Heading'],markdown:[...cells.map((_,i)=>!!markdown[i]),true]})}>Markdown</button>
+        <button onClick={()=>download(cells,markdown)}><Download/> .ipynb</button></div>}
       {(notebook?cells:[text]).map((code,i)=><div key={i}>
-        {notebook&&<button disabled={busy} onClick={()=>run([i])}><Play/> Run cell {i+1}</button>}
-        <textarea spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label={notebook?'Cell '+(i+1):mode+' code'} value={code} rows={shell?3:notebook?3:Math.min(12,Math.max(5,code.split('\n').length+1))}
+        {notebook&&!markdown[i]&&<button disabled={busy} onClick={()=>run([i])}><Play/> Run cell {i+1}</button>}
+        <Pad label={notebook?'Cell '+(i+1):mode+' code'} value={code} rows={shell?3:notebook?3:Math.min(12,Math.max(5,code.split('\n').length+1))}
           disabled={busy} onChange={e=>notebook?edit(cells.map((c,j)=>i===j?e.target.value:c)):change({text:e.target.value})}
           onKeyDown={e=>{if(!remote && e.key==='Enter' && (e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();run([i])}}}/>
-        {mode===html ? output[i]!==undefined&&<iframe title="Web preview" sandbox="" srcDoc={policy+output[i]}/> :
-          <pre ref={result} role="status">{output[i]??(busy?'Running…':'Output')}</pre>}
+        {(mode==='Markdown'||(notebook&&markdown[i]))?<Markdown text={code}/>:mode==='Text'?null:mode===html?null:
+          <Result text={busy?(notebook?'Loading or running Python…':'Running…'):output[i]??'Output'}/>}
+        {web&&live&&<Preview file={file} files={files}/>}
       </div>)}
       <small>Switching files restarts the runtime.</small>
     </div>

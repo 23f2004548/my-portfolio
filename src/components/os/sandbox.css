@@ -32,3 +32,43 @@
 .workbench button:hover{filter:brightness(1.18)}
 .file-strip select{background:#222;color:#ddd;padding:7px 5px;max-width:124px;position:sticky;left:0;z-index:1}
 .file-strip{position:relative}
+.workbench nav{overflow-x:auto}
+.workbench nav button{padding:8px;gap:3px}
+.file-strip>div{display:flex;flex:none}
+.file-strip>div button{padding:6px}
+.workbench .drive-ui{max-height:44%;overflow:auto;flex:none}
+.drive-ui,.drive-console{background:#181c24;color:#e6eaf1;font:14px/1.5 'Inter Variable',sans-serif;padding:8px}
+.drive-ui>div,.drive-ui form,.drive-console form{display:flex;align-items:center;gap:6px}
+.drive-ui button{display:flex;align-items:center;gap:7px;padding:7px;overflow-wrap:anywhere}
+.drive-ui button:first-child{flex:1;text-align:left;justify-content:flex-start}
+.drive-ui button:hover,.drive-ui div[draggable]:hover{background:#343b49}
+.drive-ui svg{width:16px;height:16px;color:#8ecafa;flex:none}
+.drive-ui input,.drive-console input{flex:1;min-width:0;background:#282e38;padding:5px;color:white}
+.drive-console{flex:none;max-height:40%;overflow:auto;border-top:1px solid #606470}
+.drive-console pre{max-height:90px;overflow:auto;white-space:pre-wrap;font:13px/1.5 var(--mono)}
+.drive-console span{color:#84ddc3}
+.sb-page .pad{position:relative;margin:10px 0;background:#1e2533;border-radius:6px;min-height:76px}
+.sb-page .pad pre,.sb-page .pad textarea{position:absolute;inset:0 0 0 40px;width:calc(100% - 40px);height:100%;margin:0;border:0;padding:9px 6px;font:14px/22px var(--mono);letter-spacing:0;white-space:pre;overflow:hidden;resize:none;tab-size:2;background:none;border-radius:0}
+.sb-page .pad pre:first-child{left:0;width:40px;text-align:right;color:#8893a5;background:#19202d}
+.sb-page .pad textarea{background:transparent;color:transparent;caret-color:white;overflow:auto}
+.sb-page .pad textarea::selection{background:#5487c56b}
+.pad>div{position:absolute;z-index:2;left:40px;bottom:0;display:flex;max-width:85%;background:#333e51;overflow:auto;box-shadow:0 5px 14px #0007}
+.pad>div button[aria-current=true],.sb-bar button[aria-pressed=true]{background:#1666a0}
+.sb-actions,.sb-bar{flex-wrap:wrap}
+.md-view{padding:12px;background:#242931;color:#eee}
+.md-view h3,.git-detail h3{font-weight:650;font-size:20px;margin:10px 0}
+.cell-chart{padding:12px;background:#222c3a}
+.cell-chart div{display:grid;grid-template-columns:20% 1fr auto;align-items:center;gap:12px;padding:6px}
+.cell-chart div:hover{background:#374965}
+.cell-chart i{height:14px;background:#81dabb;border-radius:3px}
+.git-detail,.git-activity{margin:14px 0;padding:14px;border:1px solid #394454;border-radius:10px;overflow-wrap:anywhere}
+.git-detail button,.git-detail a{padding:7px;color:#90c8ff;text-align:left}
+.git-detail pre,.git-files{max-height:280px;overflow:auto;background:#10151b;padding:8px}
+.git-files button{display:block;width:100%}
+.git-detail button:hover{background:#233348}
+.git-activity>div{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:10px 0}
+.git-activity button{height:20px;border-radius:3px}
+.git-activity button:hover,.git-activity button[aria-pressed=true]{outline:2px solid white}
+.git-activity p{font-size:13px;margin:4px 0}
+@container(max-width:450px){.workbench nav button{font-size:12px;padding:6px}.sb-bar strong{max-width:100px}.workbench footer{font-size:11px}}
+.sb-page .pad pre{max-height:none}
