@@ -9,6 +9,7 @@ const mime = {
   woff: 'font/woff',
   svg: 'image/svg+xml',
   pdf: 'application/pdf',
+  mp4:'video/mp4',
   webm: 'video/webm',
   jpg: 'image/jpeg',
   png: 'image/png',

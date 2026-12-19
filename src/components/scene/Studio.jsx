@@ -3,11 +3,12 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { halo, paint, rng, soft } from './materials'
 
-function evening(c, w, h) {
+function evening(c, w, h,room) {
+  const day=room==='Day',sunset=room==='Sunset'
   const random = rng(829)
   const bg = c.createLinearGradient(0, 0, 0, h)
-  bg.addColorStop(0, '#070815')
-  bg.addColorStop(0.55, '#201c38')
+  bg.addColorStop(0, day?'#495b7a':sunset?'#3e2944':'#070815')
+  bg.addColorStop(0.55, day?'#8295b4':sunset?'#935064':'#201c38')
   bg.addColorStop(1, '#604583')
   c.fillStyle = bg
   c.fillRect(0, 0, w, h)
@@ -22,9 +23,9 @@ function evening(c, w, h) {
   c.fillStyle = '#090919'
   c.fillRect(1440, 0, 980, 1280)
   const sky = c.createLinearGradient(0, 400, 0, 967)
-  sky.addColorStop(0, '#0b1029')
-  sky.addColorStop(0.58, '#292765')
-  sky.addColorStop(1, '#90629f')
+  sky.addColorStop(0, day?'#67abe3':sunset?'#68376c':'#0b1029')
+  sky.addColorStop(0.58, day?'#addef9':sunset?'#ff9851':'#292765')
+  sky.addColorStop(1, day?'#fff0c9':sunset?'#ffd4ab':'#90629f')
   c.fillStyle = sky
   c.fillRect(1490, 0, 900, h)
   for (let i = 0; i < 3; i++) {
@@ -87,9 +88,11 @@ export function Shadow({ x = 0, z = 0, w, d, opacity = 0.8 }) {
     </mesh>
   )
 }
-export default function Studio() {
+export default function Studio({room}) {
   const scene = useThree((s) => s.scene)
-  const [wall, desk, env] = useMemo(() => {
+  const wall=useMemo(()=>paint(2400,1200,(...args)=>evening(...args,room)),[room])
+  useEffect(()=>()=>wall.dispose(),[wall])
+  const [desk, env] = useMemo(() => {
     const e = paint(1024, 512, (c, w, h) => {
       c.fillStyle = '#343452'
       c.fillRect(0, 0, w, h)
@@ -103,7 +106,7 @@ export default function Studio() {
       c.fillRect(0, 280, w, h)
     })
     e.mapping = T.EquirectangularReflectionMapping
-    return [paint(2400, 1200, evening), paint(2048, 1280, wood), e]
+    return [paint(2048, 1280, wood), e]
   }, [])
   useEffect(() => {
     scene.environment = env

@@ -12,6 +12,9 @@ export function compose(d) {
     const date = new Date(start)
     if (!(date.getTime()>Date.now()) || ![15,30,45,60].includes(duration))
       throw Error('Choose a future date and time.')
+    const ist=new Date(+date+19800000)
+    if(duration!==30 || [0,6].includes(ist.getUTCDay()) || ![17,18].includes(ist.getUTCHours()) || ![0,30].includes(ist.getUTCMinutes()) || ist.getUTCSeconds() || ist.getUTCMilliseconds())
+      throw Error('Choose a weekday slot between 5 and 7 pm IST.')
     const stamp = t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
     const india = date.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'full',timeStyle:'short'})
     text += '\n\nProposed appointment · '+india+' IST ('+duration+' minutes)\n'+date.toUTCString()+'\nPlease reply to confirm or suggest another time.'

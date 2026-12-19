@@ -31,3 +31,16 @@
   .mail-compose section{padding:9px;gap:6px}
   .mail-compose section label{max-width:100%}
 }
+.live-calendar {display:flex;flex-direction:column;flex:1;min-height:390px}
+.live-calendar>div{padding:10px 15px;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
+.live-calendar a{font-size:13px;color:#87c9ff}
+.live-calendar iframe{width:100%;border:0;background:white;flex:1;min-height:340px;color-scheme:light}
+.os[data-appearance=light] .managed .live-calendar iframe{filter:invert(1) hue-rotate(180deg)}
+.mail-review{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}
+.mail-envelope{padding:18px 22px;border-bottom:1px solid #ffffff22;color:#c4c7d1;font-size:13px}
+.mail-envelope small{color:#88c4ff;letter-spacing:.1em}
+.mail-envelope h2{font-size:21px;color:white;font-weight:650;margin:6px 0 12px}
+.mail-review .mail-body{flex:1;padding:22px;white-space:pre-wrap;user-select:text;line-height:1.65}
+.mail-review footer a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:7px 10px;border-radius:8px;background:#393b42;color:white;text-decoration:none}
+.mail-review footer a:last-child{background:#1476de}
+.mail-review footer small{flex-basis:100%;order:-1}

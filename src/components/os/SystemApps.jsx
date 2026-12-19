@@ -39,6 +39,11 @@ function Settings({s}){
       {['Auto','Waves','Dawn','Daylight','Dusk','Midnight'].map(n=><button key={n} aria-pressed={(p.sky||'Auto')===n} onClick={()=>set('sky',n)}><i data-sky={n}/>{n}</button>)}
       <p>Auto follows sunrise, day, evening and night colors using your local clock.</p>
     </fieldset>
+    <fieldset><legend>3D room lighting</legend>
+      {['Auto','Day','Sunset','Night'].map(n=><button key={n} aria-pressed={(p.room||'Auto')===n} onClick={()=>set('room',n)}>{n}</button>)}
+      <p>Choose Desk view to see the lighting and keyboard.</p>
+    </fieldset>
+    {[['Dynamic Island','island'],['Magnetic pointer','magnet']].map(([label,k])=><label key={k}>{label}<input type="checkbox" checked={p[k]!==false} onChange={()=>set(k,!p[k])}/></label>)}
     <fieldset><legend>Appearance</legend>
       {['default','light','dark'].map(n=><button key={n} aria-pressed={s.appearance===n} onClick={()=>s.mode(n)}>{n}</button>)}
     </fieldset>

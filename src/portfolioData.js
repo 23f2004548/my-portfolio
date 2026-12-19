@@ -1,4 +1,6 @@
 export const profile = {
+  booking: 'https://calendar.app.google/j8gBLwC1PhocraMr8',
+  calendar: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0lv4om4EFg6yQJyAZzkfPxNJliW7oQ8FlpJWLUAuKJDBdgcueuS76gh0ktZ4qvCnrQfTS8Dgdt?gv=true',
   name: 'Satyam Kumar',
   email: 'datasatyam.dev@gmail.com',
   github: 'https://github.com/23f2004548',

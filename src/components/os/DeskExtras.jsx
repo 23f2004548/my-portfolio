@@ -59,7 +59,7 @@ export function Spotlight(s) {
   },[])
   const entries=[
     ...['notifications','widgets','controls','desktop','customize','mini'].map((cmd,i)=>[['Notification Center','Widgets','Control Center','Show desktop','Customize desktop','Spotify mini player'][i],'Desktop',Layers,()=>s.run(cmd),cmd]),
-    ...['Launchpad','Mission Control','System Settings','Spotify','Safari','Notes','VS Code','Finder','PDF Reader','Terminal','GitHub','LinkedIn','Twitter'].map(name=>[name,'App',Layers,()=>s.dock(name),name==='Spotify'?'music playlists songs':name==='VS Code'?'code examples sandbox run jupyter notebook html css java rust python javascript solidity sql git bash ubuntu kali c++':'']),
+    ...['App Store','AirDrop','FaceTime','Maps','Siri','Activity','Mail','Launchpad','Mission Control','System Settings','Spotify','Safari','Notes','VS Code','Finder','PDF Reader','Terminal','GitHub','LinkedIn','Twitter'].map(name=>[name,'App',Layers,()=>s.dock(name),name==='Spotify'?'music playlists songs':name==='VS Code'?'code examples sandbox run jupyter notebook html css java rust python javascript solidity sql git bash ubuntu kali c++':'']),
     ...all.map(p=>[p.name,p.lab?'AI Lab':'Project',Folder,()=>s.open('Finder',p),[p.slug,p.tags,p.summary,p.slug==='restaurant-analytics'?'bdm':''].join(' ')]),
     ...documents.map(d=>[d.name,d.certificate?'Certificate':'PDF',d.certificate?Award:FileText,()=>s.view('pdf',d.id),d.summary+' '+d.id]),
     ...profile.skills.split(/, | and /).map(skill=>[skill,'Skill · About',Code2,()=>s.run('about')]),

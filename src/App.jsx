@@ -36,7 +36,7 @@ class RenderGuard extends Component {
   }
 }
 const choices = [
-  'help', 'launchpad','mission','settings','spotify','music','safari','lock',
+  'maps','siri','store','airdrop','activity','facetime','book','help', 'launchpad','mission','settings','spotify','music','safari','lock',
   'sandbox',
   'notes',
   'spotlight', 'widgets', 'notifications', 'controls', 'customize', 'mini', 'desktop',
@@ -166,7 +166,7 @@ export default function App() {
       input.current?.blur()
     }
     setFocus(on)
-    if (on) projectHolo(null)
+    if (on) {shut(false);projectHolo(null)}
   }
   function open(name, p = null) {
     input.current?.blur()
@@ -213,6 +213,9 @@ export default function App() {
       hide('Article')
       return explore(front.project.lab ? 'AI Lab' : 'Projects')
     }
+    const utilities = {maps:'Maps',siri:'Siri',store:'App Store',airdrop:'AirDrop',activity:'Activity',facetime:'FaceTime'}
+    if(Object.hasOwn(utilities,cmd))return open(utilities[cmd])
+    if(cmd==='book'){show('Mail',{booking:Date.now()});zoom();return}
     if(cmd==='mini')return miniPlayer()
     if(cmd==='desktop')return reveal()
     if(['launchpad','mission','lock'].includes(cmd)){zoom();panelTo(cmd==='lock'?'Login':cmd==='mission'?'Mission Control':'Launchpad');return}
@@ -358,6 +361,16 @@ export default function App() {
     }
     setEntries((prev) => [...prev.slice(-99), result])
   }
+  useEffect(()=>{
+    function route(){
+      if(location.hash==='#book')run('book')
+      const p=projects.find(item=>location.hash==='#project/'+item.slug)
+      if(p)open('Finder',p)
+    }
+    route()
+    window.addEventListener('hashchange',route)
+    return ()=>window.removeEventListener('hashchange',route)
+  },[])
   function onKey(e) {
     if (e.key === 'Tab' && !e.shiftKey && e.target.value) {
       e.preventDefault()
@@ -497,7 +510,9 @@ export default function App() {
     window.addEventListener('keydown', shortcut, true)
     return () => window.removeEventListener('keydown', shortcut, true)
   })
+  const [closed,shut] = useState(false)
   const state = {
+    closed,shut,
     visitorsOpen, setVisitorsOpen,
     tray,drawer,setTray,layout,miniPlayer,reveal,immersive,setImmersive,
     prefs,configure,panel,panelTo,muted,sound,spotlight, searchDesk, appearance, mode,
@@ -564,6 +579,7 @@ export default function App() {
           >
             {muted ? <VolumeX /> : <Volume2 />}Audio {muted ? 'off' : 'on'}
           </button>
+          {deskReady && !full && <button className="control" onClick={()=>{if(!closed)zoom(false);shut(!closed)}}>{closed?'Open lid':'Close lid'}</button>}
           {!flat && (
             <button
               className="control"

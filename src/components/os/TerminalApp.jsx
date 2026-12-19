@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile, projects, labs } from '../../portfolioData'
 export const help = [
+  ['store','Browse the App Store'],
+  ['book','Schedule a meeting'],
+  ['maps','My journey'],
+  ['airdrop','QR sharing'],
+  ['activity','GitHub activity'],
+  ['facetime','My project reel'],
+  ['siri','Voice and text assistant'],
   ['notifications','GitHub and visitor updates'],
   ['desktop','Minimize windows and show shortcuts'],
   ['widgets','Desktop widgets'],

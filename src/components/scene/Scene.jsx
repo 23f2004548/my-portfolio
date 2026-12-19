@@ -10,7 +10,7 @@ import HoloProjector from './HoloProjector'
 import Studio from './Studio'
 import { themes } from '../../portfolioData'
 
-function Rig({ focus, mobile, projecting, panelHeight }) {
+function Rig({ focus, mobile, projecting, panelHeight, app, still }) {
   const { camera, size, invalidate } = useThree()
   const controls = useRef(),
     first = useRef(true)
@@ -42,7 +42,7 @@ function Rig({ focus, mobile, projecting, panelHeight }) {
     dest.multiplyScalar(dist).add(target)
     const cfg = {
       duration:
-        first.current || mobile || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.48,
+        first.current || still || mobile || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.48,
       ease: 'power3.inOut',
     }
     const orbit = controls.current
@@ -50,6 +50,7 @@ function Rig({ focus, mobile, projecting, panelHeight }) {
     orbit.maxDistance = Infinity
     const timeline = gsap.timeline({
       onUpdate: () => {
+        camera.updateProjectionMatrix()
         camera.lookAt(orbit.target)
         camera.updateMatrixWorld()
         invalidate()
@@ -60,12 +61,16 @@ function Rig({ focus, mobile, projecting, panelHeight }) {
         orbit.update()
       },
     })
+    if (focus && cfg.duration) {
+      timeline.to(camera,{zoom:0.983,duration:.19,ease:'sine.out'},0)
+        .to(camera,{zoom:1,duration:.29,ease:'sine.inOut'},.19)
+    } else camera.zoom=1
     timeline
       .to(orbit.target, { x: target.x, y: target.y, z: target.z, ...cfg }, 0)
       .to(camera.position, { x: dest.x, y: dest.y, z: dest.z, ...cfg }, 0)
     first.current = false
     return () => timeline.kill()
-  }, [size.width, size.height, focus, mobile, projecting, camera, panelHeight])
+  }, [size.width, size.height, focus, mobile, projecting, camera, panelHeight, app, still])
   return (
     <OrbitControls
       ref={controls}
@@ -92,7 +97,7 @@ function Laptop({ state, holo, onReady }) {
   const panelHeight = portrait ? T.MathUtils.clamp((3.25 * height) / width, 3.8125, 6.5) : 3.8125
   return (
     <>
-      <Rig
+      <Rig app={state.focus?state.app:null} still={state.prefs.still}
         focus={state.focus && !state.mobile}
         mobile={state.mobile}
         projecting={!!holo}
@@ -110,7 +115,11 @@ export default function Scene({ state, holo, onReady }) {
     return ()=>document.removeEventListener('visibilitychange',update)
   },[])
   // Camera tween invalidates frames explicitly. The focused DOM desktop can then paint independently.
-  const idle=state.focus||state.prefs.still||!!state.panel
+  const [hour,time]=useState(()=>new Date().getHours())
+  useEffect(()=>{const id=setInterval(()=>time(new Date().getHours()),60000);return()=>clearInterval(id)},[])
+  const room=state.prefs.room && state.prefs.room!=='Auto'?state.prefs.room:hour<6||hour>=20?'Night':hour>=17?'Sunset':'Day'
+  const day=room==='Day',sunset=room==='Sunset'
+  const idle=state.closed||state.focus||state.prefs.still||!!state.panel
   const tint = state.theme === 'cyber' ? state.project?.color || '#9774ff' : themes[state.theme]
   return (
     <Canvas
@@ -123,9 +132,9 @@ export default function Scene({ state, holo, onReady }) {
       onCreated={({ gl }) => gl.setClearColor('#0d0a19')}
     >
       <Laptop state={state} holo={holo} onReady={onReady} />
-      <Studio />
-      <hemisphereLight args={['#dddfff', '#392544', holo ? 0.14 : 0.82]} />
-      <directionalLight position={[2, 6, 4]} intensity={holo ? 0.1 : 1.05} color="#d8dcff" />
+      <Studio room={room} />
+      <hemisphereLight args={[day?'#ebfaff':sunset?'#ffc59f':'#dddfff', '#392544', holo ? 0.14 : day?1.45:0.82]} />
+      <directionalLight position={[2, 6, 4]} intensity={holo ? 0.1 : day?2.3:1.05} color={sunset?"#ffaf65":"#d8dcff"} />
       <pointLight position={[0, 2, -0.35]} color="#9675ff" intensity={holo ? 2 : 10} distance={6} />
       <pointLight position={[2.7, 3, -3]} color="#7259ff" intensity={holo ? 2 : 21} distance={9} />
       <DeskProps state={state} tint={tint} dim={!!holo} />

@@ -1,0 +1,11 @@
+.os[data-still=true] .island{animation:none}
+.island{position:absolute;top:calc(var(--menu-height) + 5px);left:50%;transform:translateX(-50%);z-index:3500;padding:7px 17px;border-radius:50px;box-shadow:0 3px 15px #0005;display:flex;gap:10px;align-items:center;background:#050509;color:white;font:600 13px system-ui;white-space:nowrap;animation:island-in .32s ease-out}
+.island svg{width:17px;height:17px;color:#70edb8}
+@keyframes island-in{from{opacity:0;transform:translate(-50%,-10px) scale(.57)}}
+.pointer-ring{pointer-events:none;position:fixed;z-index:99999;top:-10px;left:-10px;width:20px;height:20px;border:1.5px solid #b2a8ff;border-radius:50%;opacity:0;transition:transform .08s ease-out,opacity .18s;mix-blend-mode:difference}
+.os .padgrid .app-store,.os .padgrid .airdrop{background:linear-gradient(#4fc9ff,#1252ed)}
+.os .padgrid .siri{background:linear-gradient(130deg,#16e1dc,#7049ef,#eb63a8)}
+.os .padgrid .face,.os .padgrid .maps{background:linear-gradient(#7ee93e,#08a959)}
+.os .padgrid .activity{background:linear-gradient(#41386e,#161332)}
+@container(max-width:760px){.os .menubar .store-shortcut{display:none}}
+@media(prefers-reduced-motion:reduce){.island{animation:none}}

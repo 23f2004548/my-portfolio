@@ -278,6 +278,10 @@ function MailIcon(){return (<svg viewBox="0 0 64 64" aria-hidden="true" fill="wh
               <path d="M4 17 22 32 4 47ZM60 17 42 32 60 47Z"/>
               <path d="M6 50 24.5 34 27 36Q32 40 37 36L39.5 34 58 50Q57 52 53 52H11Q7 52 6 50Z"/>
             </svg>)}
+import {MapPinned,Mic,Radio,Video,AppWindow as StoreIcon,ChartNoAxesCombined} from 'lucide-react'
+import {Island,Pointer} from './Island'
+const Collection=lazy(()=>import('./Collection'))
+const extras=[['App Store','app-store',StoreIcon],['Maps','maps',MapPinned],['Siri','siri',Mic],['FaceTime','face',Video],['AirDrop','airdrop',Radio],['Activity','activity',ChartNoAxesCombined]]
 const articleIcon = ['Article', 'doc', FileText]
 const icons = [
   ['Launchpad','launcher',LayoutGrid],
@@ -297,6 +301,7 @@ const icons = [
   ['Twitter', 'twitter', Twitter],
   ['Mail','mail',MailIcon],
 ]
+const apps=[...icons,...extras]
 export default function Desktop(s) {
   const { app, windows, open } = s
   const area = useRef(null)
@@ -361,7 +366,7 @@ export default function Desktop(s) {
         </svg>
         <b>{app === 'Desktop' ? 'Finder' : app}</b>
         <button className="os-tool" title="Mission Control" aria-label="Mission Control" onClick={()=>dock('Mission Control')}><PanelsTopLeft/></button>
-        <div className="spacer flex-1" />
+        <button aria-label="Browse App Store" className="os-tool store-shortcut" title="App Store" onClick={()=>dock("App Store")}><StoreIcon/></button><div className="spacer flex-1" />
         <VisitorTotal publish={publish} open={s.visitorsOpen} setOpen={s.setVisitorsOpen}/>
         <BatteryFull/>
         <Wifi/>
@@ -381,7 +386,7 @@ export default function Desktop(s) {
         <div className="desk-area" ref={area} data-overview={!!overview}>
           {!overview&&!s.panel&&windows.every(w=>w.minimized||w.mini)&&<DesktopItems {...{icons,s,dock,visitors}}/>}
           {size &&
-            [...icons, articleIcon].map(([name, , Icon]) => {
+            [...apps, articleIcon].map(([name, , Icon]) => {
               const z = windows.findIndex((win) => win.name === name)
               if (z < 0) return null
               const win = windows[z],
@@ -413,7 +418,8 @@ export default function Desktop(s) {
                   back={viewer ? s.backFrom : null}
                 >
                   {(compact) =>
-                    name === 'Mail' ? <MailApp /> : name === 'Article' ? (
+                    extras.some(([n])=>n===name) ? <Suspense fallback={<p>Opening…</p>}><Collection {...{name,active,dock,s:{...s,apps}}}/></Suspense> :
+                    name === 'Mail' ? <MailApp booking={win.booking}/>  : name === 'Article' ? (
                       <Suspense fallback={<div role="status">Opening {win.project.name}…</div>}>
                         <ProjectReader key={win.project.slug} {...s} project={win.project} />
                       </Suspense>
@@ -462,9 +468,11 @@ export default function Desktop(s) {
           })}
         </div>
       </div>
-      {s.panel&& !overview && <Overlay icons={icons} dock={dock} s={s}/>}
+      {s.panel&& !overview && <Overlay icons={apps} dock={dock} s={s}/>}
       {s.tray&&!s.panel&&<ExtrasPanel {...{s,dock,icons,visitors}}/>}
       <div aria-hidden="true" className="desktop-shade" style={{opacity:1-(s.prefs.brightness??100)/100}}/>
+      <Island {...{s,dock,visitors}}/>
+      {!s.mobile&&!s.prefs.still&&s.prefs.magnet!==false&&<Pointer/>}
       {s.spotlight && <Spotlight {...s} dock={dock}/>}
     </section>
   )

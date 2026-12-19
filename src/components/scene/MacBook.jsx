@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import gsap from 'gsap'
+import { useFrame,useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import Desktop from '../os/Desktop'
 import { useSlab, slab, paint } from './materials'
@@ -32,6 +33,7 @@ const keys = rows.flatMap((row, i) => {
 const caps = slab(1, 1, 0.054, 0.112, 0.009, 2)
 const dummy = new T.Object3D()
 function Keyboard() {
+  const invalidate=useThree(s=>s.invalidate)
   const ref = useRef(),
     pulse = useRef({}),
     light = useRef(),
@@ -71,7 +73,7 @@ function Keyboard() {
       if (idx >= 0) {
         pulse.current[idx] = 1
         light.current.position.set(keys[idx].x, 0.14, keys[idx].z)
-        light.current.intensity = 0.2
+        light.current.intensity = 0.65;invalidate()
       }
     }
     window.addEventListener('keydown', press)
@@ -95,6 +97,7 @@ function Keyboard() {
         pulse.current[i] = Math.max(0, v - dt * 5)
       } else delete pulse.current[i]
     })
+    if(Object.keys(pulse.current).length)invalidate()
     mesh.instanceMatrix.needsUpdate = true
     mesh.instanceColor.needsUpdate = true
   })
@@ -121,6 +124,13 @@ export const screen = new T.Vector3(
   -1.04 + 2.02 * Math.sin(tilt) + 0.065 * Math.cos(tilt),
 )
 export default function MacBook({ state, panelHeight }) {
+  const hinge=useRef(null)
+  const invalidate=useThree(s=>s.invalidate)
+  useEffect(()=>{
+    const target=hinge.current.rotation
+    const anim=gsap.to(target,{x:state.closed?Math.PI/2:tilt,duration:state.prefs.still||matchMedia('(prefers-reduced-motion:reduce)').matches?0:.74,ease:'power3.inOut',onUpdate:()=>invalidate()})
+    return ()=>anim.kill()
+  },[state.closed,state.prefs.still,invalidate])
   const lidHeight = panelHeight + 0.2275
   const pixels = state.mobile ? 420 : 1120
   const base = useSlab(6.36, 4.12, 0.154, 0.22, 0.026),
@@ -178,7 +188,7 @@ export default function MacBook({ state, panelHeight }) {
           <meshStandardMaterial color="#191825" metalness={0.6} />
         </mesh>
       </group>
-      <group position={[0, 0.206, -1.04]} rotation-x={tilt}>
+      <group ref={hinge} position={[0, 0.26, -1.04]} rotation-x={Math.PI/2}>
         <mesh geometry={lid} position={[0, lidHeight / 2, 0]}>
           <meshStandardMaterial color="#a7a7b5" metalness={0.76} roughness={0.26} />
         </mesh>
@@ -192,7 +202,7 @@ export default function MacBook({ state, panelHeight }) {
           occlude={[panel]}
           zIndexRange={[50, 1]}
         >
-          {!state.full && (
+          {!state.full && !state.closed && (
             <Desktop {...state} displaySize={{ width: pixels, height: (pixels * panelHeight) / 6.1 }} />
           )}
         </Html>

@@ -15,7 +15,7 @@ function defaults(name, W, H, mobile) {
     LinkedIn: [0.68, 0.9, 0.32],
     Twitter: [0.58, 0.88, 0.62],
     GitHub: [0.75, 0.92, 0.54],
-  }[name]
+  }[name] || [0.79,0.95,0.5]
   const w = mobile ? W - 6 : Math.round(W * rw),
     h = mobile ? H - 6 : Math.round(H * rh)
   return { x: Math.round((W - w) * offset), y: Math.round((H - h) * 0.53), w, h }
