@@ -532,6 +532,21 @@ input:focus + .caret {
 .full header {
   top: 12px;
 }
+.starting-desk {
+  background: radial-gradient(ellipse at 50% 65%, #48347b, #100e22 73%);
+}
+.starting-desk > .os.standalone {
+  inset: 0;
+  margin: auto;
+  width: min(88vw, 109dvh);
+  height: min(55vw, 68dvh);
+  border-radius: 15px;
+  box-shadow: 0 0 0 9px #08080d, 0 0 0 11px #77778d, 0 24px 68px #03021299;
+}
+.phone.starting-desk > .os.standalone {
+  width: 90vw;
+  height: 66dvh;
+}
 @media (max-width: 960px) {
   .gestures {
     visibility: hidden;

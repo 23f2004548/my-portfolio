@@ -1,5 +1,5 @@
 import { command as workspaceCommand } from './components/os/drive'
-import { Component, useState, useEffect, useRef } from 'react'
+import { Component, lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import {
   Maximize,
@@ -17,10 +17,11 @@ import {
   Minimize,
   X,
 } from 'lucide-react'
-import Scene from './components/scene/Scene'
 import Desktop from './components/os/Desktop'
 import { profile, projects, all, themes, answer } from './portfolioData'
 import { audio, chime, thock, volume } from './utils/soundEngine'
+
+const Scene = lazy(() => import('./components/scene/Scene'))
 
 class RenderGuard extends Component {
   state = { error: false }
@@ -101,7 +102,7 @@ export default function App() {
   function sound(on){audio(on);mute(!on)}
   useEffect(()=>{
     if(panel==='Boot'){
-      const id=setTimeout(()=>panelTo('Login'),prefs.still?50:550)
+      const id=setTimeout(()=>panelTo('Login'),prefs.still?0:200)
       return ()=>clearTimeout(id)
     }
   },[panel,prefs.still])
@@ -124,7 +125,16 @@ export default function App() {
     deskInput = useRef(null),
     fullInput = useRef(null)
   const [immersive,setImmersive]=useState(false)
-  const full = flat || immersive || (mobile && focus)
+  // Keep the live desktop available while the 3D renderer starts. If someone
+  // starts working immediately, wait for Desk view before moving the desktop.
+  const [loadDesk, setLoadDesk] = useState(false)
+  const [deskReady, setDeskReady] = useState(false)
+  useEffect(() => {
+    if (loadDesk || focus || immersive || flat) return
+    const timer = setTimeout(() => setLoadDesk(true), 1200)
+    return () => clearTimeout(timer)
+  }, [loadDesk, focus, immersive, flat])
+  const full = !deskReady || flat || immersive || (mobile && focus)
   const input = full ? fullInput : deskInput
   const front = windows.findLast((w) => !w.minimized)
   const app = front?.name || 'Desktop'
@@ -523,12 +533,15 @@ export default function App() {
         'fixed inset-0 overflow-hidden text-white ' +
         (mobile ? 'phone ' : '') +
         (focus ? 'focused ' : '') +
-        (full ? 'full' : '') + (immersive?' immersive':'')
+        (full ? 'full' : '') + (immersive?' immersive':'') +
+        (!deskReady && !flat && !focus && !immersive ? ' starting-desk' : '')
       }
     >
-      {!flat && (
+      {!flat && loadDesk && (deskReady || (!focus && !immersive)) && (
         <RenderGuard fallback={() => setFlat(true)}>
-          <Scene state={state} holo={holo} />
+          <Suspense fallback={null}>
+            <Scene state={state} holo={holo} onReady={setDeskReady} />
+          </Suspense>
         </RenderGuard>
       )}
       {full && <Desktop {...state} />}

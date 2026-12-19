@@ -81,7 +81,11 @@ function Rig({ focus, mobile, projecting, panelHeight }) {
     />
   )
 }
-function Laptop({ state, holo }) {
+function Laptop({ state, holo, onReady }) {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => onReady(true))
+    return () => cancelAnimationFrame(frame)
+  }, [onReady])
   const { width, height } = useThree((s) => s.size)
   // Size the physical lid and the HTML display together, keeping the hinge fixed.
   const portrait = state.mobile && height > width && !holo
@@ -98,7 +102,7 @@ function Laptop({ state, holo }) {
     </>
   )
 }
-export default function Scene({ state, holo }) {
+export default function Scene({ state, holo, onReady }) {
   const [hidden,setHidden]=useState(document.hidden)
   useEffect(()=>{
     const update=()=>setHidden(document.hidden)
@@ -118,7 +122,7 @@ export default function Scene({ state, holo }) {
       camera={{ fov: 15, near: 0.1, far: 240, position: [0.78, 6.55, 23.7] }}
       onCreated={({ gl }) => gl.setClearColor('#0d0a19')}
     >
-      <Laptop state={state} holo={holo} />
+      <Laptop state={state} holo={holo} onReady={onReady} />
       <Studio />
       <hemisphereLight args={['#dddfff', '#392544', holo ? 0.14 : 0.82]} />
       <directionalLight position={[2, 6, 4]} intensity={holo ? 0.1 : 1.05} color="#d8dcff" />
