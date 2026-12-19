@@ -1,3 +1,5 @@
+let loudness=.7
+export function volume(percent){loudness=Math.max(0,Math.min(100,percent))/100}
 let ctx,
   active = false
 export function audio(enabled) {
@@ -9,7 +11,8 @@ export function audio(enabled) {
   }
 }
 function tone(hz, end, duration, level, delay = 0, type = 'sine') {
-  if (!active || !ctx) return
+  if (!active || !ctx || !loudness) return
+  level*=loudness
   const t = ctx.currentTime + delay,
     osc = ctx.createOscillator(),
     gain = ctx.createGain()

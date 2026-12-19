@@ -1,0 +1,33 @@
+.mail-compose {
+  flex:1; min-height:0; overflow:auto; background:#202125; color:#f5f5f7;
+  font:15px/1.45 system-ui; text-align:left; color-scheme:dark; container-type:inline-size;
+}
+.mail-compose fieldset {border:0; margin:0; padding:0; display:flex; flex-direction:column; min-width:0; min-height:100%}
+.mail-compose :is(header,footer,.mail-confirm) {display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:10px 16px; background:#292a30}
+.mail-compose button {display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:7px 10px; border-radius:8px; font-size:14px; color:#d4d6dd; background:#393b42}
+.mail-compose button:hover {background:#474a53}
+.mail-compose svg {width:17px;height:17px}
+.mail-compose header button:last-child {margin-left:auto}
+.mail-compose button[aria-pressed=true],.mail-compose button[type=submit],.mail-done button {background:#1476de;color:white}
+.mail-compose button:disabled {opacity:.65}
+.mail-row {display:flex; align-items:center; gap:12px; margin:0 18px; min-height:41px; color:#b2b5bf; border-bottom:1px solid #ffffff20}
+.mail-row span {font-size:13px;background:#254367; color:#d8ecff; padding:2px 9px; border-radius:9px; overflow-wrap:anywhere}
+.mail-compose :is(input,textarea,select) {min-width:0; border:0; color:inherit; background:transparent; font:inherit; padding:8px 0}
+.mail-compose :is(textarea,.mail-row input) {flex:1; color:#fff}
+.mail-compose textarea {padding:16px 18px; resize:none; min-height:106px; width:100%}
+.mail-compose section {display:flex; gap:6px 16px; flex-wrap:wrap; background:#222b38; padding:10px 18px; font-size:13px}
+.mail-compose section :is(input,select){display:block; background:#343e50; margin-top:4px; border-radius:6px; padding:6px; max-width:100%}
+.mail-compose small {color:#c1c7d2; font-size:12px}
+.mail-compose section small {width:100%}
+.mail-compose footer small {flex:1 1 130px}
+.mail-compose p,.mail-confirm {color:#ffd8a2; margin:6px 16px; font-size:13px}
+.mail-done {display:grid; place-content:center; justify-items:center; gap:16px; padding:20px}
+.mail-done svg {width:42px; height:42px; color:#63daa9}
+@container(max-width:460px){
+  .mail-compose :is(header,footer){padding:9px; gap:4px}
+  .mail-compose button{font-size:13px;padding:8px}
+  .mail-row{margin:0 10px;gap:8px;font-size:14px}
+  .mail-compose footer small{flex-basis:100%}
+  .mail-compose section{padding:9px;gap:6px}
+  .mail-compose section label{max-width:100%}
+}

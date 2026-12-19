@@ -5,10 +5,10 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const edges = ['n', 'e', 's', 'w', 'ne', 'nw', 'sw', 'se']
 function defaults(name, W, H, mobile) {
   const [rw, rh, offset] = {
-    Safari:[.88,.95,.5], Music:[.63,.93,.4], 'System Settings':[.73,.93,.6],
-    Recruiter:[.94,.98,.5],
+    Safari:[.88,.95,.5], Spotify:[.7,.97,.4], 'System Settings':[.73,.93,.6],
     Notes: [0.82, 0.93, 0.6],
     Terminal: [0.85, 0.9, 0.5],
+    Mail: [0.77, 0.96, 0.5], Article: [1, 1, 0.5],
     Finder: [0.96, 0.97, 0.5],
     'VS Code': [0.91, 0.94, 0.78],
     'PDF Reader': [0.87, 0.93, 0.25],
@@ -22,6 +22,7 @@ function defaults(name, W, H, mobile) {
 }
 
 export default function AppWindow({
+  layout,
   overview,
   win,
   stage,
@@ -36,17 +37,22 @@ export default function AppWindow({
 }) {
   const { name, minimized } = win
   const [custom, setCustom] = useState(null)
-  const [large, maximize] = useState(false)
+  const large=win.side==='max'
+  const maximize=on=>layout(name,on?'max':'free')
+  const half=win.side==='left'||win.side==='right'
+  const vertical=stage.width<680
+  const second=win.side==='right'
   const drag = useRef(null)
   const root = useRef(null)
   const { width: W, height: H } = stage
   const minW = Math.min(W, mobile ? Math.min(286, W * 0.93) : name === 'Terminal' ? 670 : 420)
   const minH = Math.min(H, mobile ? Math.min(310, H * 0.76) : 295)
   const base = custom || defaults(name, W, H, mobile)
-  const w = large ? W : clamp(base.w, minW, W),
-    h = large ? H : clamp(base.h, minH, H)
-  const x = large ? 0 : clamp(base.x, 0, W - w),
-    y = large ? 0 : clamp(base.y, 0, H - h)
+  const w=win.mini?Math.min(W,410):half?(vertical?W:W/2-4):large?W:clamp(base.w,minW,W)
+  const h=win.mini?Math.min(H,195):half?(vertical?H/2-4:H):large?H:clamp(base.h,minH,H)
+  const [pos,moveMini]=useState(null)
+  const x=win.mini?clamp(pos?.x??W-w,0,W-w):half?(second&&!vertical?W-w:0):large?0:clamp(base.x,0,W-w)
+  const y=win.mini?clamp(pos?.y??H-h,0,H-h):half?(second&&vertical?H-h:0):large?0:clamp(base.y,0,H-h)
   function begin(e, edge) {
     if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return
     const desk = root.current.parentElement.getBoundingClientRect()
@@ -64,7 +70,7 @@ export default function AppWindow({
       sx: W / desk.width,
       sy: H / desk.height,
       grab: (e.clientX - desk.left) / desk.width,
-      full: large,
+      full: large||half,
       autoFit: !custom && (mobile || name === 'Finder'),
     }
   }
@@ -75,7 +81,8 @@ export default function AppWindow({
       dy = (e.clientY - d.startY) * d.sy
     if (!d.moved && Math.hypot(dx, dy) < 3) return
     d.moved = true
-    if (d.full) maximize(false)
+    if(win.mini){moveMini({x:d.x+dx,y:d.y+dy});return}
+    if(d.full&&(large||half))maximize(false)
     if (!d.edge) {
       // Pull nearly full windows away from the screen edge on the first drag.
       const w = d.autoFit ? clamp(W * 0.86, minW, W) : d.full ? clamp(base.w, minW, W) : d.w
@@ -96,7 +103,7 @@ export default function AppWindow({
   }
   function minimize() {
     const el = root.current
-    const dock = el.closest('.os').querySelector('[data-icon="' + name + '"]')
+    const dock = el.closest('.os').querySelector('[data-icon="' + name + '"]') || el.closest('.os').querySelector('.dock')
     const rect = el.getBoundingClientRect(),
       target = dock.getBoundingClientRect()
     el.style.setProperty(
@@ -124,7 +131,15 @@ export default function AppWindow({
     return () => bar.removeEventListener('touchend', tap)
   }, [])
   function stop(e) {
-    if (e.pointerId === drag.current?.id) drag.current = null
+    const d=drag.current
+    if(e.pointerId!==d?.id)return
+    drag.current=null
+    if(e.type!=='pointerup'||d.edge||!d.moved||win.mini)return
+    const rect=root.current.parentElement.getBoundingClientRect()
+    const edge=vertical?e.clientY-rect.top:e.clientX-rect.left
+    if(edge<24)layout(name,'left')
+    else if(edge>(vertical?rect.height:rect.width)-24)layout(name,'right')
+    else if(!vertical&&e.clientY<rect.top+18)maximize(true)
   }
   const handlers = {
     onPointerMove: move,
@@ -137,7 +152,7 @@ export default function AppWindow({
       ref={root}
       role="group"
       aria-label={name + ' window'}
-      data-window={name}
+      data-window={name} data-mini={!!win.mini} data-side={win.side}
       className={
         'window managed flex flex-col ' +
         (name === 'Finder' ? 'explorer-window ' : '') +
@@ -178,6 +193,7 @@ export default function AppWindow({
           </button>
         </div>
         <span className="caption">{title}</span>
+        {name==='Spotify'&&<button className="mini-switch" aria-label={win.mini?'Expand Spotify':'Mini player'} title={win.mini?'Expand Spotify':'Mini player'} onClick={()=>layout(name,win.mini?'free':'mini')}>{win.mini?<Maximize2/>:<Minimize2/>}</button>}
         {back && (
           <button className="window-back" aria-label="Back" title="Back" onClick={() => back(win)}>
             <ArrowLeft /> <span>Back</span>
@@ -193,7 +209,7 @@ export default function AppWindow({
         </button>
       </div>
       {children(w < 932)}
-      {edges.map((edge) => (
+      {!win.mini&&edges.map((edge) => (
         <div
           key={edge}
           data-edge={edge}

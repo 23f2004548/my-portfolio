@@ -1,6 +1,12 @@
 .os {
   container-type: size;
 }
+.managed[data-window="Article"] > .story-reader {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  min-height: 0;
+}
 .story-reader {
   position: absolute;
   inset: var(--menu-height) 0 0;

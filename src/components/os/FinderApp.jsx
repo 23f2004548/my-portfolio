@@ -6,7 +6,6 @@ import {
   FileText,
   Award,
   UserRound,
-  Mail,
   Command as Keys,
   Grid2X2,
   List,
@@ -43,7 +42,6 @@ const launchers = [
   ['PDF Reader', PdfMark, 'pdf'],
   ['Commands', Keys, 'keys'],
   ['About', UserRound, 'profile'],
-  ['Contact', Mail, 'mailbox'],
   ['GitHub', Github, 'git-icon'],
   ['LinkedIn', Linkedin, 'network'],
   ['Résumé', FileText, 'paper-icon', 'resume'],
@@ -105,31 +103,6 @@ function Info({ folder, run }) {
         <div className="about-actions"><button onClick={() => run('resume')}>Download résumé <ArrowUpRight /></button><button onClick={() => run('Contact')}>Work with me <ChevronRight /></button></div>
         <h3>Selected case studies</h3>
         <div className="case-study-grid">{projects.slice(0, 3).map((p) => <button key={p.slug} onClick={() => run(p.slug)}><b>{p.name}</b><span>{p.summary}</span><small>{p.tags.slice(0, 3).join(' · ')}</small></button>)}</div>
-      </div>
-    )
-  if (folder === 'Contact')
-    return (
-      <div className="info-file">
-        <h2>Contact Satyam</h2>
-        <p>Have a data, automation, or AI project in mind? Send a note and I’ll get back to you.</p>
-        <form className="contact-form" action={'mailto:' + profile.email} method="post" encType="text/plain">
-          <input name="name" placeholder="Your name" aria-label="Your name" required />
-          <input name="subject" placeholder="What can I help with?" aria-label="Subject" required />
-          <textarea name="message" placeholder="Tell me a little about it" aria-label="Message" rows="4" required />
-          <button type="submit">Compose email <Mail /></button>
-        </form>
-        {[[profile.email, 'mailto:' + profile.email]].map(([label, url]) => (
-          <a key={label} href={url} target="_blank" rel="noreferrer">
-            {label}
-            <ArrowUpRight />
-          </a>
-        ))}
-        {['GitHub', 'LinkedIn', 'Twitter'].map((label) => (
-          <button key={label} onClick={() => run(label)}>
-            {label}
-            <ChevronRight />
-          </button>
-        ))}
       </div>
     )
   return (

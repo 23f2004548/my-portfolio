@@ -223,8 +223,9 @@ export default function ProjectReader(s) {
   const [section, highlight] = useState(0)
   const minutes = Math.ceil(story.sections.flat().filter(t => typeof t === 'string').join(' ').split(/\s+/).length / 210)
   useEffect(() => {
-    scroll.current.focus({ preventScroll: true })
-  }, [p])
+    if (!s.reading) scroll.current?.querySelectorAll('video').forEach(video => video.pause())
+    else if (!s.panel && !s.tray && !s.spotlight) scroll.current.focus({ preventScroll: true })
+  }, [p, s.reading])
   useEffect(() => {
     if (command) field.current?.focus({ preventScroll: true })
   }, [command])
@@ -244,6 +245,7 @@ export default function ProjectReader(s) {
   }
   useEffect(() => {
     function keys(e) {
+      if (!s.reading || s.tray || s.panel || s.spotlight || e.defaultPrevented) return
       if (e.target.closest?.('.bd-report') && e.key !== 'Escape') return
       if (e.altKey || e.ctrlKey || e.metaKey) return
       if (e.key === 'Escape') {

@@ -20,7 +20,7 @@ import {
 import Scene from './components/scene/Scene'
 import Desktop from './components/os/Desktop'
 import { profile, projects, all, themes, answer } from './portfolioData'
-import { audio, chime, thock } from './utils/soundEngine'
+import { audio, chime, thock, volume } from './utils/soundEngine'
 
 class RenderGuard extends Component {
   state = { error: false }
@@ -35,10 +35,10 @@ class RenderGuard extends Component {
   }
 }
 const choices = [
-  'help', 'launchpad','mission','settings','music','safari','lock',
+  'help', 'launchpad','mission','settings','spotify','music','safari','lock',
   'sandbox',
   'notes',
-  'spotlight', 'recruiter', 'interview', 'tour', 'timeline', 'meet',
+  'spotlight', 'widgets', 'notifications', 'controls', 'customize', 'mini', 'desktop',
   'projects',
   'about',
   'resume',
@@ -49,7 +49,7 @@ const choices = [
   'linkedin',
   'twitter',
   'github',
-  'contact',
+  'contact', 'mail',
   'ls',
   'neofetch',
   'ask',
@@ -63,26 +63,40 @@ const choices = [
 ]
 const phone = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 540px)')
 export default function App() {
-  const [tour,setTour]=useState(false)
-  const [panel,panelTo]=useState(()=>location.hash==='#recruiter'?null:'Boot')
-  function recruit(tab='Overview'){
-    input.current?.blur()
-    show('Recruiter',{tab})
-    zoom()
-  }
-  useEffect(()=>{
-    const route=()=>{if(location.hash==='#recruiter')recruit()}
-    route()
-    window.addEventListener('hashchange',route)
-    return ()=>window.removeEventListener('hashchange',route)
-  },[])
+  const [panel,panelTo]=useState('Boot')
   const [prefs,update]=useState(()=>{
     try{return JSON.parse(localStorage.getItem('desk-options'))||{}}catch{return {}}
   })
   function configure(key,val){
     const next={...prefs,[key]:val}
+    if(key==='wallpaper')next.sky=val?'Custom':'Auto'
     update(next)
     try{localStorage.setItem('desk-options',JSON.stringify(next))}catch{}
+  }
+  const [tray,setTray]=useState('')
+  useEffect(()=>volume(prefs.volume??70),[prefs.volume])
+  function drawer(next){
+    zoom()
+    panelTo(null)
+    searchDesk(false)
+    input.current?.blur()
+    setTray(old=>old===next?'':next)
+  }
+  function layout(name,side){
+    setTray('')
+    setWindows(list=>{
+      const peer=list.findLast(w=>w.name!==name&&!w.minimized&&!w.mini)
+      return list.map(w=>w.name===name?{...w,side,mini:side==='mini'}:
+        (side==='left'||side==='right')&&w===peer?{...w,side:side==='left'?'right':'left'}:w)
+    })
+  }
+  function miniPlayer(){show('Spotify',{mini:true,side:'mini'});zoom()}
+  function reveal(){
+    input.current?.blur()
+    panelTo(null)
+    setWindows(list=>list.map(w=>({...w,minimized:true})))
+    setTray('')
+    zoom()
   }
   function sound(on){audio(on);mute(!on)}
   useEffect(()=>{
@@ -101,8 +115,7 @@ export default function App() {
     [floating, float] = useState(false)
   const [project, select] = useState(null),
     [holo, projectHolo] = useState(null),
-    [folder, setFolder] = useState('Projects'),
-    [reading, setReading] = useState(false)
+    [folder, setFolder] = useState('Projects')
   const lab = folder === 'AI Lab'
   const [entries, setEntries] = useState([{ kind: 'intro' }]),
     [value, setValue] = useState('')
@@ -110,14 +123,16 @@ export default function App() {
     cursor = useRef(0),
     deskInput = useRef(null),
     fullInput = useRef(null)
-  const full = flat || (mobile && focus)
+  const [immersive,setImmersive]=useState(false)
+  const full = flat || immersive || (mobile && focus)
   const input = full ? fullInput : deskInput
   const front = windows.findLast((w) => !w.minimized)
   const app = front?.name || 'Desktop'
+  const reading = app === 'Article'
   const commandApp = app === 'Finder' || app === 'Terminal'
   function show(name, options) {
+    setTray('')
     panelTo(null)
-    setReading(false)
     setWindows((list) => [
       ...list.filter((w) => w.name !== name),
       { ...list.find((w) => w.name === name), name, minimized: false, ...options },
@@ -132,7 +147,7 @@ export default function App() {
   }
   function backFrom(win) {
     hide(win.name)
-    if (win.article) open('Finder', win.article)
+    if (win.article && windows.some(w => w.name === 'Article' && w.project === win.article)) show('Article')
   }
   function zoom(on = true) {
     if (!on) {
@@ -144,11 +159,11 @@ export default function App() {
   }
   function open(name, p = null) {
     input.current?.blur()
-    show(name)
+    if (name === 'Finder' && p) show('Article', { project: p })
+    else show(name)
     if (name === 'Finder') {
       select(p)
       setFolder(p?.lab ? 'AI Lab' : 'Projects')
-      setReading(!!p)
     }
     zoom()
   }
@@ -160,7 +175,7 @@ export default function App() {
     input.current?.blur()
     show(kind === 'code' ? 'VS Code' : 'PDF Reader', {
       id,
-      article: reading ? project : null,
+      article: reading ? front.project : null,
       version: performance.now(),
     })
     zoom()
@@ -182,11 +197,15 @@ export default function App() {
     history.current.push(command)
     cursor.current = history.current.length
     let result = { command }
-    const sections={recruiter:'Overview',interview:'Ask',timeline:'Timeline',meet:'Meet',schedule:'Meet'}
-    if(Object.hasOwn(sections,cmd))return recruit(sections[cmd])
-    if(cmd==='tour'){recruit();setTour(true);return}
+    if(['widgets','notifications','controls','customize'].includes(cmd))return drawer(cmd)
+    if (cmd === 'back' && reading) {
+      hide('Article')
+      return explore(front.project.lab ? 'AI Lab' : 'Projects')
+    }
+    if(cmd==='mini')return miniPlayer()
+    if(cmd==='desktop')return reveal()
     if(['launchpad','mission','lock'].includes(cmd)){zoom();panelTo(cmd==='lock'?'Login':cmd==='mission'?'Mission Control':'Launchpad');return}
-    if(['settings','safari','music'].includes(cmd))return open(cmd==='settings'?'System Settings':cmd==='safari'?'Safari':'Music')
+    if(['settings','safari','spotify','music'].includes(cmd))return open(cmd==='settings'?'System Settings':cmd==='safari'?'Safari':'Spotify')
     if (
       !commandApp ||
       reading ||
@@ -229,7 +248,8 @@ export default function App() {
         explore('Commands')
         break
       case 'contact':
-        explore('Contact')
+      case 'mail':
+        open('Mail')
         break
       case 'about':
         explore('About')
@@ -280,8 +300,7 @@ export default function App() {
         explore()
         break
       case 'back':
-        if (reading && project) explore(project.lab ? 'AI Lab' : 'Projects')
-        else open('Terminal')
+        open('Terminal')
         break
       case 'theme':
         if (['light','dark'].includes(arg)) {
@@ -395,7 +414,9 @@ export default function App() {
   }, [focus, app, project, folder, flat, mobile, entries, reading])
   useEffect(() => {
     function listen(e) {
-      if(tour){if(e.key==='Escape')setTour(false);return}
+      if(spotlight || e.defaultPrevented)return
+      if(immersive&&!tray&&!panel&&!reading&&e.key==='Escape'){setImmersive(false);setTray('');return}
+      if(tray){if(e.key==='Escape')setTray('');return}
       if(panel){
         if(['Escape','Enter'].includes(e.key)&&e.target.tagName!=='BUTTON'){panelTo(null);zoom()}
         return
@@ -441,9 +462,21 @@ export default function App() {
   }
   useEffect(() => {
     function shortcut(e) {
-      if(tour)return
+      if(!panel&&!spotlight&&e.altKey&&!e.ctrlKey&&!e.metaKey){
+        const key=e.key.toLowerCase()
+        const action={arrowleft:'left',arrowright:'right',arrowup:'max',arrowdown:'free'}[key]
+        if(action||['d','n','w','c'].includes(key)){
+          e.preventDefault();e.stopImmediatePropagation()
+          if(e.repeat)return
+          if(action){if(front){zoom();layout(app,action)}}
+          else if(key==='d')reveal()
+          else drawer({n:'notifications',w:'widgets',c:'controls'}[key])
+          return
+        }
+      }
+      if(tray)return
       if(panel)return
-      if(!reading&&!spotlight&&(e.key==='F3'||e.key==='F4')){e.preventDefault();zoom();panelTo(e.key==='F3'?'Mission Control':'Launchpad');return}
+      if(!spotlight&&(e.key==='F3'||e.key==='F4')){e.preventDefault();zoom();panelTo(e.key==='F3'?'Mission Control':'Launchpad');return}
       if ((e.metaKey || e.ctrlKey) && (e.code === 'Space' || e.key.toLowerCase() === 'k')) {
         e.preventDefault()
         e.stopImmediatePropagation()
@@ -454,7 +487,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', shortcut, true)
   })
   const state = {
-    recruit,tour,setTour,
+    tray,drawer,setTray,layout,miniPlayer,reveal,immersive,setImmersive,
     prefs,configure,panel,panelTo,muted,sound,spotlight, searchDesk, appearance, mode,
     app,
     flat,
@@ -490,7 +523,7 @@ export default function App() {
         'fixed inset-0 overflow-hidden text-white ' +
         (mobile ? 'phone ' : '') +
         (focus ? 'focused ' : '') +
-        (full ? 'full' : '')
+        (full ? 'full' : '') + (immersive?' immersive':'')
       }
     >
       {!flat && (

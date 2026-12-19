@@ -21,9 +21,10 @@
 .os[data-appearance=light] .menubar { background:#fff9; color:#252338; }
 .os[data-appearance=light] .visitor-total :is(b,.live-count) { color:#125943; }
 .os[data-appearance=light] .dock { background:#ffffff7a; }
-.os[data-appearance=light] :is(.managed,.visitor-panel,.story-reader:not(.bd-paper)),
+/* The article body has its own base theme. Only theme its window chrome here. */
+.os[data-appearance=light] :is(.managed:not([data-window="Article"]),[data-window="Article"] > .titlebar,.visitor-panel,.story-reader:not(.bd-paper)),
 .os[data-appearance=dark] .bd-paper { filter:invert(1) hue-rotate(180deg); }
-.os[data-appearance=light] :is(.managed,.visitor-panel,.story-reader:not(.bd-paper)) :is(img,video,.lights,.journal),
+.os[data-appearance=light] :is(.managed:not([data-window="Article"]),[data-window="Article"] > .titlebar,.visitor-panel,.story-reader:not(.bd-paper)) :is(img,video,.lights,.journal),
 .os[data-appearance=dark] .bd-paper :is(img,video) { filter:invert(1) hue-rotate(180deg); }
 .spot-shade { position:absolute; inset:0; z-index:500; display:flex; align-items:flex-start; justify-content:center; padding:9cqh 12px 4cqh; background:#0c0b214d; }
 .spot-box { display:flex; flex-direction:column; width:min(650px,100%); max-height:100%; background:var(--sheet); color:var(--text); border:1px solid var(--rule); border-radius:18px; box-shadow:0 22px 80px #09071f66; overflow:hidden; }

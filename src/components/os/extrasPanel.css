@@ -1,0 +1,94 @@
+.os .desktop-shade{position:absolute;inset:0;pointer-events:none;z-index:12000;background:black}
+.os .widget-clock{white-space:nowrap;font:inherit}
+.immersive>.hud{display:none!important}
+.immersive .os.standalone{inset:0!important;width:100%!important;height:100%!important;border:none!important;border-radius:0!important}
+.phone .os.standalone{width:auto}
+.os .dx-desktop .dx-icons{min-width:90px}
+.os .dx-grid .dx-weather strong{font-size:24px}
+.os .dx-grid .dx-weather a{text-decoration:underline}
+.os .dx-shade{position:absolute;inset:6.5% 0 0;z-index:4500;background:#08051c30}
+.dx{font:14px/1.4 system-ui;color:#fff;text-align:left;min-width:0}
+.dx-panel{position:absolute;top:4px;right:8px;width:min(392px,96%);max-height:97%;overflow:auto;padding:14px;background:linear-gradient(145deg,#302d4eed,#171825f5);backdrop-filter:blur(22px);border:1px solid #ffffff38;border-radius:19px;box-shadow:0 16px 54px #0006;overscroll-behavior:contain;animation:rise .18s}
+.dx header,.dx h3,.dx button,.dx label,.dx-row,.dx-layout,.dx-grid section>div:first-child{display:flex;gap:7px;align-items:center}
+.dx header{font-size:18px;justify-content:space-between;margin-bottom:12px}
+.dx h3{font-weight:650;margin:14px 0 8px;font-size:16px}
+.dx svg{width:17px;height:17px;flex:none}
+.dx button,.dx label{background:#ffffff13;border-radius:10px;padding:9px 11px;font-weight:550}
+.dx button:hover,.dx-icons button:hover{background:#ffffff2b}
+.dx button:disabled{opacity:.35}
+.dx label,.dx>button,.dx-notices button{margin:6px 0;width:100%}
+.dx label:has(input[type=range]){display:grid;gap:9px;margin:12px 0}
+.dx input{max-width:100%;accent-color:#87e9c5}
+.dx input[type=file]{font-size:13px}
+.dx input[type=file]::file-selector-button{border-radius:7px;background:#ffffff2b;padding:8px;margin-right:6px}
+.dx p,.dx small{font-size:12px;color:#c3c5da;margin:8px 0}
+.dx-layout button{flex:1;justify-content:center;padding-inline:4px}
+.dx-row label{margin:3px 0}
+.dx-notices button{flex-direction:column;align-items:flex-start;text-align:left;overflow-wrap:anywhere}
+.dx-notices small{color:#9ce7ce;margin:0}
+.dx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dx-grid section{display:flex;flex-direction:column;gap:6px;justify-content:space-between;background:#25253bcc;padding:12px;border-radius:16px;border:1px solid #ffffff20;box-shadow:0 4px 14px #0002;min-width:0}
+.dx-grid strong{font-size:clamp(17px,4cqw,30px);line-height:1.1;overflow-wrap:anywhere}
+.dx-grid span,.dx-grid a{font-size:12px}
+.dx-grid section button{padding:4px;background:transparent}
+.dx-grid .dx-calendar{font-size:12px;background:#141629d9}
+.dx-calendar>div:first-child{gap:4px!important;font-weight:bold}
+.dx-calendar button{font-size:17px;line-height:1}
+.dx-days,.dx-heat{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+.dx-days b{font-size:10px;color:#acb4d4}
+.dx-days span{border-radius:50%;font-size:10px}
+.dx-days [data-today=true]{background:#ff5e67;color:white}
+.dx-grid .dx-weather{background:linear-gradient(140deg,#185fb4,#6294cb)}
+.dx-heat i{border-radius:3px;aspect-ratio:1}
+.dx-grid .dx-music{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;background:linear-gradient(110deg,#12633f,#121915)}
+.dx-music button{margin-left:auto;color:#95ffc9}
+.dx-desktop{position:absolute;inset:8px 14px;display:flex;justify-content:space-between;gap:12px;overflow:auto}
+.dx-desktop .dx{width:365px;max-width:62%;margin-left:auto}
+.dx-desktop .dx>button{background:#19162abf;justify-content:center}
+.dx-icons{display:grid;grid-template-columns:repeat(auto-fill,90px);align-content:start;gap:10px;flex:1}
+.dx-icons button{display:flex;align-items:center;flex-direction:column;gap:6px;color:white;font:600 13px system-ui;text-shadow:0 1px 3px #000;min-height:87px;padding:5px;border-radius:10px}
+.dx-icons button span{width:54px;height:54px;display:grid;place-items:center;border-radius:13px;background-color:#394366;box-shadow:inset 0 2px 4px #fff5,0 4px 10px #0004;overflow:hidden}
+.dx-icons span svg{width:70%;height:70%}
+.dx-icons .face{width:100%;height:100%;background:#3ca3ff}
+.dx-icons button>*{pointer-events:none}
+.os .managed .mini-switch{position:absolute;right:48px;display:grid;place-items:center;color:white;width:28px;height:28px;border-radius:7px;background:#fff2}
+.mini-switch svg{width:16px;height:16px}
+.os .managed[data-mini=true]:not(.minimized){z-index:70!important}
+.os .managed[data-mini=true] .sp-window{padding:0;gap:0;overflow:hidden}
+.os .managed[data-mini=true] .sp-window>:not(iframe){display:none}
+.os .managed[data-mini=true] .sp-window iframe{height:152px;min-height:152px;flex:none}
+.os .managed[data-mini=true] .titlebar{height:41px;min-height:41px}
+.os .managed[data-side=left],.os .managed[data-side=right]{min-height:0;min-width:0}
+.os .safari-page{display:flex;flex-direction:column}
+.sf-tabs,.sf-links,.sf-tabs>div{display:flex;gap:4px;flex:none;align-items:center;white-space:nowrap;overflow:auto;scrollbar-width:thin}
+.sf-tabs,.sf-links{padding:5px 8px;background:var(--rail)}
+.sf-tabs>div{border-radius:8px;background:#8882}
+.sf-tabs>div[data-selected=true]{background:var(--sheet)}
+.os .sf-tabs button,.os .sf-links button{margin:0;font-size:12px;padding:6px 8px;background:none}
+.os .sf-tabs>button{position:sticky;right:0;background:var(--sheet)}
+.os .sf-links button[aria-pressed=true]{background:#8885}
+.os .safari-page header{flex:none}
+.os .safari-page header button{padding:4px;margin:0;min-width:28px;font-size:20px}
+.os .safari-page header svg{width:18px;height:18px}
+.sf-body{flex:1;min-height:0;overflow:auto}
+.os .sf-body iframe{height:100%;display:block}
+@container(max-width:650px){
+.dx-desktop{flex-direction:column;justify-content:flex-start;inset:6px}
+.dx-icons{grid-template-columns:repeat(4,1fr);gap:3px;flex:none}
+.dx-icons button{min-height:66px;font-size:11px}
+.dx-icons button span{width:43px;height:43px}
+.dx-desktop .dx{width:100%;max-width:none}
+.dx-grid section{padding:9px}
+.dx header{font-size:16px}
+.os .menubar{gap:3px}
+.os .menubar .os-tool{min-width:23px}
+.os .menubar>svg:first-child{display:none}
+}
+@container(max-width:400px){
+.dx-panel{padding:10px}
+.os .menubar .visitor-total{gap:4px}
+.os .menubar .os-tool{min-width:20px}
+.dx-grid section{padding:8px}
+.dx-calendar svg{display:none}
+.os .menubar .os-tool[title="Change appearance"]{display:none}
+}

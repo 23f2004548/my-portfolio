@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile, projects, labs } from '../../portfolioData'
 export const help = [
-  ['recruiter', 'One-page profile'],
-  ['interview', 'Ask about my work'],
-  ['timeline', 'Explore my career'],
-  ['tour', 'Narrated walkthrough'],
-  ['meet', 'Request an interview'],
+  ['notifications','GitHub and visitor updates'],
+  ['desktop','Minimize windows and show shortcuts'],
+  ['widgets','Desktop widgets'],
+  ['controls','Control Center'],
+  ['desktop','Show desktop'],
+  ['customize','Wallpaper, shortcuts and dock'],
+  ['mini','Spotify mini player'],
+  ['spotify', 'Play music and podcasts'],
   ['spotlight', 'Search this MacBook'],
   ['workspace', 'Temporary files · ls . / mkdir / touch / cat / mv / code'],
   ['sandbox', 'Temporary files in VS Code'],
@@ -19,7 +22,7 @@ export const help = [
   ['lab', 'AI concept gallery'],
   ['open <slug>', 'Project details'],
   ['resume', 'View résumé'],
-  ['contact', 'Get in touch'],
+  ['mail', 'Write to Satyam'],
   ['linkedin', 'Professional profile'],
   ['twitter', 'Twitter / X profile'],
   ['github', 'Public repositories'],
@@ -159,7 +162,7 @@ export default function TerminalApp(s) {
   const shortcuts =
     s.mobile && !s.full
       ? ['help', 'projects', 'certs', 'resume']
-      : ['projects', 'certificates', 'resume', 'recruiter', 'contact']
+      : ['projects', 'certificates', 'resume', 'about', 'mail']
   useEffect(() => {
     const el = scroll.current
     const preview = s.mobile && !s.full && s.entries.length === 1 && s.entries[0].kind === 'intro'

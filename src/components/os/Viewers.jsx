@@ -2,7 +2,7 @@ import {lazy,Suspense} from 'react'
 import {PageImage,useSmall,warm} from './media'
 const Workbench=lazy(()=>import('./Sandbox'))
 import Examples from './Examples'
-import { memo, useState, useEffect, useRef } from 'react'
+import { memo, useState, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   X,
   ChevronLeft,
@@ -338,10 +338,10 @@ function Pdf({ id, mobile, active }) {
   function turn(n) {
     go(Math.min(doc.pages, Math.max(1, n)))
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) return
     const arrows = (e) => {
-      if (/INPUT|SELECT/.test(e.target.tagName)) return
+      if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || /INPUT|SELECT/.test(e.target.tagName)) return
       if (e.key === 'ArrowRight') turn(page + 1)
       if (e.key === 'ArrowLeft') turn(page - 1)
     }

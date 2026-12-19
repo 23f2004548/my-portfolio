@@ -6,7 +6,6 @@ import {
   Sun, Moon, NotebookPen,
   Terminal,
   FileText,
-  Mail,
   Github,
   Linkedin,
   Twitter,
@@ -24,7 +23,7 @@ const loadReader=()=>import('./ProjectReader')
 const ProjectReader=lazy(loadReader)
 import TerminalApp from './TerminalApp'
 import { CodeMark, PdfMark, Viewer } from './Viewers'
-import { profile, themes } from '../../portfolioData'
+import { themes } from '../../portfolioData'
 import './visitors.css'
 
 let latest
@@ -123,10 +122,11 @@ function useOnline(open) {
   return online
 }
 
-function VisitorTotal() {
+function VisitorTotal({publish}) {
   const [stats, setStats] = useState(latest)
   const [open, setOpen] = useState(false)
   const online = useOnline(open)
+  useEffect(()=>publish({stats,online}),[stats,online,publish])
   const root = useRef(null)
   const trigger = useRef(null)
   useEffect(() => {
@@ -246,17 +246,23 @@ function Finder() {
 import './windows.css'
 import { Spotlight, Notes } from './DeskExtras'
 import './extras.css'
-import {Compass,Music2,Settings,LayoutGrid,PanelsTopLeft} from 'lucide-react'
-import {SystemApp,Overlay,useSky,tiles} from './SystemApps'
+import {Compass,Settings,LayoutGrid,PanelsTopLeft} from 'lucide-react'
+import {SpotifyIcon,SystemApp,Overlay,useSky,tiles} from './SystemApps'
 import './system.css'
-import {BriefcaseBusiness} from 'lucide-react'
-const Recruiter=lazy(()=>import('./Recruiter'))
-const Tour=lazy(()=>import('./Recruiter').then(m=>({default:m.Tour})))
+import {Bell,SlidersHorizontal} from 'lucide-react'
+import {ExtrasPanel,DesktopItems,dockItems} from './ExtrasPanel'
+import './extrasPanel.css'
+import MailApp from './MailApp'
+function MailIcon(){return (<svg viewBox="0 0 64 64" aria-hidden="true" fill="white" stroke="none">
+              <path d="M6 14Q7 12 11 12H53Q57 12 58 14L35 33Q32 35.5 29 33Z"/>
+              <path d="M4 17 22 32 4 47ZM60 17 42 32 60 47Z"/>
+              <path d="M6 50 24.5 34 27 36Q32 40 37 36L39.5 34 58 50Q57 52 53 52H11Q7 52 6 50Z"/>
+            </svg>)}
+const articleIcon = ['Article', 'doc', FileText]
 const icons = [
   ['Launchpad','launcher',LayoutGrid],
-  ['Recruiter','recruit-icon',BriefcaseBusiness],
   ['Safari','safari',Compass],
-  ['Music','player',Music2],
+  ['Spotify','spotify-icon',SpotifyIcon],
   ['System Settings','settings',Settings],
   ['Mission Control','mission',PanelsTopLeft],
   ['Finder', 'find', Finder],
@@ -269,6 +275,7 @@ const icons = [
   ['GitHub', 'git', Github],
   ['LinkedIn', 'linkedin', Linkedin],
   ['Twitter', 'twitter', Twitter],
+  ['Mail','mail',MailIcon],
 ]
 export default function Desktop(s) {
   const { app, windows, open } = s
@@ -287,9 +294,12 @@ export default function Desktop(s) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+  const [visitors,publish]=useState({})
   const sky=useSky(s.prefs.sky)
+  const wallpaper=s.prefs.sky==='Custom'?s.prefs.wallpaper:null
   const overview=s.panel==='Mission Control'&&size?tiles(size,windows.length):null
   function dock(name) {
+    s.setTray('')
     s.panelTo(null)
     if(name==='Launchpad'||name==='Mission Control'){s.zoom();s.panelTo(name);return}
     if (name === 'About') return s.run('about')
@@ -307,7 +317,7 @@ export default function Desktop(s) {
       data-appearance={s.appearance}
       data-still={s.prefs.still} data-bold={s.prefs.contrast} data-sky={sky}
       className={'os ' + (s.full ? 'standalone ' : '') + s.theme}
-      style={{ '--accent': s.prefs.accent||themes[s.theme], ...s.displaySize }}
+      style={{ '--accent': s.prefs.accent||themes[s.theme], ...s.displaySize, ...(wallpaper?{background:'center/cover url('+wallpaper+')'}:{}) }}
       onClickCapture={(e) => {
         if (e.target.closest('.visitor-menu')) return
         if (
@@ -324,35 +334,37 @@ export default function Desktop(s) {
         if (!s.focus) s.zoom()
       }}
     >
-      <div className="menubar flex items-center" inert={s.tour||!!s.panel&&!overview}>
+      <div className="menubar flex items-center" inert={!!s.panel&&!overview}>
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.3 1c0 2.8-2.3 5-4.9 5.1C12.2 3.5 14.6 1.2 17.3 1ZM20 8c-2.8-3.4-5.7-.9-8-.9-2.6 0-4.9-2.1-7.7.6-4.8 4.6 1 15.2 4.4 15.2 1.4 0 2.2-.9 3.9-.9s2.4.9 3.9.9c1.9-.1 3.8-3.4 4.6-5.5-3.5-1.3-4.9-6.4-1.1-9.4Z" />
         </svg>
         <b>{app === 'Desktop' ? 'Finder' : app}</b>
         <button className="os-tool" title="Mission Control" aria-label="Mission Control" onClick={()=>dock('Mission Control')}><PanelsTopLeft/></button>
         <div className="spacer flex-1" />
-        <VisitorTotal />
-        <BatteryFull />
-        <Wifi />
+        <VisitorTotal publish={publish}/>
+        <BatteryFull/>
+        <Wifi/>
+        <button className="os-tool" aria-label="Notification Center" title="Notifications · Alt N" onClick={()=>s.drawer('notifications')}><Bell/></button>
+        <button className="os-tool" aria-label="Control Center" title="Control Center · Alt C" onClick={()=>s.drawer('controls')}><SlidersHorizontal/></button>
         <button className="os-tool" aria-label="Spotlight search" title="Spotlight (Ctrl or ⌘ + Space)" onClick={()=>{s.zoom();s.searchDesk(true)}}><Search/></button>
         <button className="os-tool" aria-label={s.appearance==='light'?'Switch to dark mode':'Switch to light mode'} title="Change appearance" onClick={()=>s.mode(s.appearance==='light'?'dark':'light')}>
           {s.appearance==='light'?<Moon/>:<Sun/>}
         </button>
-        <Clock />
+        <button className="widget-clock" aria-label="Widgets" title="Widgets · Alt W" onClick={()=>s.drawer('widgets')}><Clock/></button>
       </div>
       <div
         className="workspace"
-        style={{ visibility: s.reading ? 'hidden' : undefined }}
-        inert={s.tour||s.reading||!!s.panel&&!overview}
+        inert={!!s.tray || s.spotlight || (!!s.panel && !overview)}
       >
 
         <div className="desk-area" ref={area} data-overview={!!overview}>
+          {!overview&&!s.panel&&windows.every(w=>w.minimized||w.mini)&&<DesktopItems {...{icons,s,dock,visitors}}/>}
           {size &&
-            icons.map(([name, , Icon]) => {
+            [...icons, articleIcon].map(([name, , Icon]) => {
               const z = windows.findIndex((win) => win.name === name)
               if (z < 0) return null
               const win = windows[z],
-                active = app === name && !s.reading
+                active = app === name
               const viewer = name === 'VS Code' || name === 'PDF Reader'
               const title =
                 name === 'Terminal' ? (
@@ -368,7 +380,7 @@ export default function Desktop(s) {
               const props = { ...s, input: active ? s.input : undefined }
               return (
                 <AppWindow
-                  key={name}
+                  key={name} layout={s.layout}
                   overview={overview?.[z]} stage={size}
                   win={win}
                   active={active}
@@ -380,8 +392,11 @@ export default function Desktop(s) {
                   back={viewer ? s.backFrom : null}
                 >
                   {(compact) =>
-                    name==='Recruiter'? <Suspense fallback={<p role="status">Opening recruiter mode…</p>}><Recruiter s={s} tab={win.tab||'Overview'}/></Suspense> :
-                    ['Music','Safari','System Settings'].includes(name)? <SystemApp name={name} s={s} dock={dock}/> :
+                    name === 'Mail' ? <MailApp /> : name === 'Article' ? (
+                      <Suspense fallback={<div role="status">Opening {win.project.name}…</div>}>
+                        <ProjectReader key={win.project.slug} {...s} project={win.project} />
+                      </Suspense>
+                    ) : ['Spotify','Safari','System Settings'].includes(name)? <SystemApp name={name} s={s} dock={dock}/> :
                     name === 'Terminal' ? (
                       <TerminalApp {...props} />
                     ) : name === 'Finder' ? (
@@ -389,7 +404,7 @@ export default function Desktop(s) {
                     ) : name === 'Notes' ? (
                       <Notes key={win.note ?? 'home'} initial={win.note} open={open}/>
                     ) : viewer ? (
-                      <Viewer win={win} active={active} compact={compact} />
+                      <Viewer win={win} active={active && !s.panel && !s.tray && !s.spotlight} compact={compact} />
                     ) : (
                       <Social name={name} run={s.run} />
                     )
@@ -404,7 +419,7 @@ export default function Desktop(s) {
           </div>}
         </div>
         <div className="dock flex items-center">
-          {icons.filter(([n])=>!['Mission Control','About','Résumé'].includes(n)).map(([name, cls, Icon]) => {
+          {dockItems(icons,s.prefs).concat(windows.some(w=>w.name==='Article') ? [articleIcon] : []).map(([name, cls, Icon]) => {
             const entry = windows.find((w) => w.name === name)
             return (
               <button
@@ -424,15 +439,12 @@ export default function Desktop(s) {
               </button>
             )
           })}
-          <a title="Email" aria-label="Email" href={'mailto:' + profile.email} className="mail">
-            <Mail />
-          </a>
         </div>
       </div>
-      {s.reading && <Suspense fallback={<div className="sysveil" role="status">Opening {s.project.name}…</div>}><ProjectReader key={s.project.slug} {...s} /></Suspense>}
       {s.panel&& !overview && <Overlay icons={icons} dock={dock} s={s}/>}
+      {s.tray&&!s.panel&&<ExtrasPanel {...{s,dock,icons,visitors}}/>}
+      <div aria-hidden="true" className="desktop-shade" style={{opacity:1-(s.prefs.brightness??100)/100}}/>
       {s.spotlight && <Spotlight {...s} dock={dock}/>}
-      {s.tour&&<Suspense fallback={null}><Tour s={s}/></Suspense>}
     </section>
   )
 }
