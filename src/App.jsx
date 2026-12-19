@@ -65,6 +65,7 @@ const choices = [
 const phone = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 540px)')
 export default function App() {
   const [panel,panelTo]=useState('Boot')
+  const [visitorsOpen, setVisitorsOpen] = useState(false)
   const [prefs,update]=useState(()=>{
     try{return JSON.parse(localStorage.getItem('desk-options'))||{}}catch{return {}}
   })
@@ -497,6 +498,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', shortcut, true)
   })
   const state = {
+    visitorsOpen, setVisitorsOpen,
     tray,drawer,setTray,layout,miniPlayer,reveal,immersive,setImmersive,
     prefs,configure,panel,panelTo,muted,sound,spotlight, searchDesk, appearance, mode,
     app,

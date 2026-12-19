@@ -1,3 +1,15 @@
+.menubar[data-startup=true] > :not(.visitor-menu) { visibility: hidden; }
+.menubar[data-startup=true] .visitor-total {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  z-index: 5001;
+  background: #151631e8;
+  color: white;
+  padding-inline: 10px;
+}
+.os .menubar[data-startup=true] .visitor-total :is(b,.live-count[data-live=true]) { color:#8cf7c2; }
+.menubar[data-startup=true] .visitor-panel { z-index: 5002; }
 .visitor-menu .visitor-total {
   min-height: calc(var(--menu-height) - 4px);
   padding: 0 5px;

@@ -26,14 +26,16 @@ import { CodeMark, PdfMark, Viewer } from './Viewers'
 import { themes } from '../../portfolioData'
 import './visitors.css'
 
+const liveSite = location.hostname === 'satyam-kumar-3d-portfolio.vercel.app'
 let latest
 let pending
 async function loadStats() {
   const date = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)
   const record = navigator.cookieEnabled && latest?.days.at(-1).date !== date
-  const response = await fetch('/api/visitors', record
-    ? { method: 'POST', headers: { 'X-Portfolio-Visit': '1' } }
-    : {})
+  const response = await fetch('/api/visitors', {
+    signal: AbortSignal.timeout(10000),
+    ...(record ? { method: 'POST', headers: { 'X-Portfolio-Visit': '1' } } : {}),
+  })
   if (!response.ok) throw new Error('Counter unavailable')
   const data = await response.json()
   if (!Number.isSafeInteger(data.count) || data.days?.length !== 7) throw new Error('Invalid stats')
@@ -96,9 +98,11 @@ async function checkIn() {
 function useOnline(open) {
   const [online, setOnline] = useState(null)
   useEffect(() => {
-    if (!navigator.cookieEnabled || location.hostname !== 'satyam-kumar-3d-portfolio.vercel.app') return
+    if (!navigator.cookieEnabled || !liveSite) return
     let active = true
+    let timer
     function refresh() {
+      clearTimeout(timer)
       if (document.hidden) {
         setOnline(null)
         return
@@ -107,42 +111,53 @@ function useOnline(open) {
       presenceRequest ??= (navigator.locks ? navigator.locks.request('portfolio-presence', checkIn) : checkIn())
         .finally(() => { presenceRequest = null })
       presenceRequest.catch(() => null).then(value => {
-        if (active && !document.hidden) setOnline(value)
+        if (!active || document.hidden) return
+        setOnline(value)
+        timer = setTimeout(refresh, open || value === null ? 15000 : 45000)
       })
     }
     refresh()
-    const timer = setInterval(refresh, open ? 15000 : 45000)
     document.addEventListener('visibilitychange', refresh)
     return () => {
       active = false
-      clearInterval(timer)
+      clearTimeout(timer)
       document.removeEventListener('visibilitychange', refresh)
     }
   }, [open])
   return online
 }
 
-function VisitorTotal({publish}) {
+function VisitorTotal({publish,open,setOpen}) {
   const [stats, setStats] = useState(latest)
-  const [open, setOpen] = useState(false)
+  const [failed, setFailed] = useState(false)
   const online = useOnline(open)
   useEffect(()=>publish({stats,online}),[stats,online,publish])
   const root = useRef(null)
   const trigger = useRef(null)
   useEffect(() => {
-    if (location.hostname !== 'satyam-kumar-3d-portfolio.vercel.app') return
+    if (!liveSite) return
     let active = true
+    let timer
     function refresh() {
+      clearTimeout(timer)
       if (!document.hidden) refreshStats().then(value => {
-        if (active) setStats(value)
-      }).catch(() => {})
+        if (!active) return
+        setStats(value)
+        setFailed(false)
+        timer = setTimeout(refresh, 60000)
+      }).catch(() => {
+        if (!active) return
+        setFailed(true)
+        timer = setTimeout(refresh, 10000)
+      })
     }
     refresh()
-    const timer = setInterval(refresh, 60000)
     document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('online', refresh)
     return () => {
       active = false
-      clearInterval(timer)
+      clearTimeout(timer)
+      window.removeEventListener('online', refresh)
       document.removeEventListener('visibilitychange', refresh)
     }
   }, [])
@@ -168,18 +183,18 @@ function VisitorTotal({publish}) {
       window.removeEventListener('keydown', escape, true)
     }
   }, [open])
-  if (!stats) return null
-  const { count, days } = stats
+  const { count, days = [] } = stats || {}
+  const total = stats ? number(count) : '—'
   const liveText = online === null ? '— online' : number(online) + ' online'
   const totalText = count === 1 ? 'visitor' : 'visitors'
   const max = Math.max(1, ...days.map(day => day.visitors ?? 0))
   return (
     <div ref={root} className="visitor-menu">
       <button className="visitor-total" ref={trigger} aria-expanded={open}
-        aria-label={number(count) + ' ' + totalText + ', ' + (online === null ? 'online count unavailable' : liveText)}
+        aria-label={total + ' ' + totalText + ', ' + (online === null ? 'online count unavailable' : liveText)}
         aria-haspopup="dialog" onClick={() => setOpen(!open)} title="Visitor statistics">
         <Users aria-hidden="true" />
-        <b>{number(count)}</b> <span className="total-label">{totalText}</span>
+        <b>{total}</b> <span className="total-label">{totalText}</span>
         <span className="live-count" data-live={online !== null}>{liveText}</span>
       </button>
       {open && (
@@ -192,6 +207,10 @@ function VisitorTotal({publish}) {
             </span>
             <button aria-label="Close visitor statistics" onClick={close}><X /></button>
           </div>
+          {!liveSite ? <p>Live counts are available on the production site.</p> :
+            failed ? <p role="status">Visitor totals unavailable. Retrying…</p> :
+            !stats && <p role="status">Loading visitor totals…</p>}
+          {stats && <>
           <dl>
             <div><dt>Today’s visitors</dt><dd>{number(days[6].visitors)}</dd></div>
             <div><dt>Total visitors</dt><dd>{number(count)}</dd></div>
@@ -214,6 +233,7 @@ function VisitorTotal({publish}) {
           </ol>
           <VisitorCountries count={count} countries={stats.countries} />
           <p>One per browser cookie{days.some(d => d.visitors === null) && ' · — No data'}</p>
+          </>}
         </section>
       )}
     </div>
@@ -334,14 +354,15 @@ export default function Desktop(s) {
         if (!s.focus) s.zoom()
       }}
     >
-      <div className="menubar flex items-center" inert={!!s.panel&&!overview}>
+      <div className="menubar flex items-center" data-startup={s.panel==='Boot'||s.panel==='Login'}
+        inert={s.panel==='Launchpad'}>
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.3 1c0 2.8-2.3 5-4.9 5.1C12.2 3.5 14.6 1.2 17.3 1ZM20 8c-2.8-3.4-5.7-.9-8-.9-2.6 0-4.9-2.1-7.7.6-4.8 4.6 1 15.2 4.4 15.2 1.4 0 2.2-.9 3.9-.9s2.4.9 3.9.9c1.9-.1 3.8-3.4 4.6-5.5-3.5-1.3-4.9-6.4-1.1-9.4Z" />
         </svg>
         <b>{app === 'Desktop' ? 'Finder' : app}</b>
         <button className="os-tool" title="Mission Control" aria-label="Mission Control" onClick={()=>dock('Mission Control')}><PanelsTopLeft/></button>
         <div className="spacer flex-1" />
-        <VisitorTotal publish={publish}/>
+        <VisitorTotal publish={publish} open={s.visitorsOpen} setOpen={s.setVisitorsOpen}/>
         <BatteryFull/>
         <Wifi/>
         <button className="os-tool" aria-label="Notification Center" title="Notifications · Alt N" onClick={()=>s.drawer('notifications')}><Bell/></button>
